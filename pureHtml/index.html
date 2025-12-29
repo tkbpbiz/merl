@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MERL System - Prototype</title>
+
+    <base href="/">
+    
+    <!-- Tailwind CSS (Play CDN for preview purposes) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 
+                        'merl-primary': '#1E3A8A', // Darker, Rich Blue
+                        'merl-secondary': '#1C357A', // Even Darker for Hover
+                        'merl-accent': '#38B2AC',   // Elegant Teal
+                        'merl-light': '#F7FAFC',   // Clean Off-White
+                    },
+                    fontFamily: { 'poppins': ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="/asset/global.css">
+    
+</head>
+<body class="bg-merl-light antialiased font-poppins">
+
+    <!-- Global Notification Area -->
+    <div id="notification-area" class="fixed top-5 right-5 z-50"></div>
+
+    <div pageContainer></div>
+    <script type="module">
+        import Bpbiz from '/module/bpbiz/Bpbiz.js';
+        import App from '/module/App/App.js';
+
+
+        var app= new App({
+            container: $(`[pageContainer]`),
+            bpbiz: new Bpbiz()
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Evaluation Module</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap');
+        :root {
+            --color-text: #1f2937; --color-text-muted: #6b7280; --color-bg: #f9fafb; --color-surface: #ffffff;
+            --color-border: #e5e7eb; --color-primary: #4f46e5; --color-primary-hover: #4338ca; --color-primary-light: #eef2ff;
+            --color-success: #057a55; --color-success-light: #def7ec;
+            --color-warning: #f59e0b;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --rounded-xl: 0.75rem; --rounded-lg: 0.5rem;
+        }
+        body { font-family: 'Sarabun', 'Inter', sans-serif; background-color: var(--color-bg); color: var(--color-text); margin: 0; padding: 2rem; }
+        .hidden { display: none !important; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+        .header { display: flex; flex-direction: column; gap: 1rem; }
+        @media (min-width: 768px) { .header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .header h2 { font-size: 1.875rem; font-weight: 800; margin: 0; line-height: 1.2; }
+        .header p { margin-top: 0.25rem; color: var(--color-text-muted); }
+        .panel { background-color: var(--color-surface); border-radius: var(--rounded-xl); box-shadow: var(--shadow-lg); }
+        .panel-padding { padding: 1.5rem; }
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem; }
+        input[type="text"], textarea { width: 100%; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-sizing: border-box; font-family: inherit; }
+        .btn { padding: 0.625rem 1.25rem; border-radius: var(--rounded-lg); font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: var(--color-primary-hover); }
+        .btn-secondary { background-color: var(--color-surface); border-color: var(--color-border); color: #374151; }
+        .btn-secondary:hover { background-color: #f3f4f6; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; background-color: #e5e7eb; border-color: #d1d5db; color: #9ca3af; }
+        .btn i { margin-right: 0.5rem; }
+        .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background-color: #111827; color: white; padding: 0.75rem 1.5rem; border-radius: var(--rounded-lg); z-index: 100; transform: translateY(5rem); opacity: 0; transition: transform 0.5s, opacity 0.5s; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0,0,0,0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.3s; }
+        .modal-backdrop.show { opacity: 1; visibility: visible; }
+        .modal-content { background-color: var(--color-surface); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 500px; transform: scale(0.95); transition: transform 0.3s; }
+        .modal-backdrop.show .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+        .modal-close-btn { font-size: 1.5rem; color: #9ca3af; background: none; border: none; cursor: pointer; }
+        .modal-body { padding: 1.5rem; max-height: 70vh; overflow-y: auto;}
+        
+        .standard-table { width: 100%; border-collapse: collapse; }
+        .standard-table thead { background-color: #f9fafb; }
+        .standard-table th { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); padding: 1rem 1.5rem; text-align: left;}
+        .standard-table tbody tr:hover { background-color: #f9fafb; }
+        .standard-table td { padding: 1.25rem 1.5rem; vertical-align: middle; border-bottom: 1px solid var(--color-border); }
+        .standard-table tbody tr:last-child td { border-bottom: none; }
+        .item-name { font-weight: 600; }
+        
+        .status-badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
+        .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+        .status-completed { background-color: var(--color-success-light); color: var(--color-success); }
+        .status-completed::before { background-color: #10b981; }
+        .status-pending { background-color: #fef3c7; color: #92400e; }
+        .status-pending::before { background-color: #f59e0b; }
+        .status-overdue { background-color: #fee2e2; color: #b91c1c; }
+        .status-overdue::before { background-color: #dc2626; }
+        .status-in-progress { background-color: var(--color-primary-light); color: var(--color-primary); }
+        .status-in-progress::before { background-color: var(--color-primary); }
+
+        .tabs { border-bottom: 1px solid var(--color-border); padding: 0 1.5rem; }
+        .tab-link { padding: 0.75rem 0.5rem; background: none; border: none; cursor: pointer; font-size: 1rem; font-weight: 500; color: var(--color-text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; margin-right: 1.5rem;}
+        .tab-link:hover { color: var(--color-text); }
+        .tab-link.active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600; }
+        .placeholder-text { text-align: center; padding: 3rem; color: var(--color-text-muted); }
+
+        .welcome-banner { background-color: var(--color-primary-light); border-radius: var(--rounded-xl); padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; border: 1px solid var(--color-primary); }
+        .welcome-icon { font-size: 2.5rem; color: var(--color-primary); }
+        .welcome-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--color-text); }
+        .welcome-text { margin: 0.25rem 0 0 0; color: var(--color-text-muted); }
+
+        .breadcrumb { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; margin-bottom: 1rem; }
+        .breadcrumb .breadcrumb-link { color: var(--color-primary); text-decoration: none; font-weight: 500; }
+        .breadcrumb .breadcrumb-current { font-weight: 600; }
+        .eval-form-section { margin-bottom: 2.5rem; }
+        .eval-form-section:last-child { margin-bottom: 0; }
+        .eval-form-section h4 { font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); }
+        .eval-form-section h5 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+        .project-info-grid { display: grid; grid-template-columns: 1fr; gap: 0.5rem 1.5rem; }
+        @media (min-width: 768px) { .project-info-grid { grid-template-columns: 1fr 1fr; } }
+        .project-info-grid .info-label { font-size: 0.875rem; font-weight: 600; color: var(--color-text-muted); }
+        .project-info-grid p { margin: 0.25rem 0 0 0; font-weight: 500; font-size: 1rem; }
+        .section-title { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+        .section-title .icon { font-size: 1.5rem; color: var(--color-primary); margin-top: 0.5rem; flex-shrink: 0; }
+        .section-title h3 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .section-title .text-muted { margin: 0.25rem 0 0 0; color: var(--color-text-muted); }
+        
+        .rating-button-group { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+        .rating-button-group input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+        .rating-button-group .rating-label { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--color-border); border-radius: var(--rounded-lg); cursor: pointer; transition: all 0.2s ease; width: 50px; height: 50px; text-align: center; background-color: var(--color-surface); }
+        .rating-button-group .rating-label .rating-score { font-size: 1.5rem; font-weight: 700; color: var(--color-text); }
+        .rating-button-group .rating-label:hover { border-color: var(--color-primary); background-color: var(--color-primary-light); }
+        .rating-button-group input[type="radio"]:checked + .rating-label { border-color: var(--color-primary); background-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); }
+        .rating-button-group input[type="radio"]:checked + .rating-label .rating-score { color: white; }
+
+        .indicator-feedback-container { margin-top: 1rem; text-align: left; }
+        .feedback-label { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); }
+        .standard-table .indicator-cell { vertical-align: top; }
+        .btn-add-feedback { background: none; border: none; padding: 0.25rem 0.5rem; color: var(--color-primary); font-weight: 500; cursor: pointer; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.25rem; }
+        .btn-add-feedback:hover { text-decoration: underline; }
+        .feedback-input-wrapper { text-align: left; }
+        .feedback-actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+        .btn-feedback-action { background: none; border: none; padding: 0.25rem 0.5rem; font-weight: 500; cursor: pointer; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: var(--rounded-lg); }
+        .btn-feedback-action.clear { color: #be123c; }
+        .btn-feedback-action.clear:hover { background-color: #fef2f2; }
+        .btn-feedback-action.close { color: var(--color-text-muted); }
+        .btn-feedback-action.close:hover { background-color: #f3f4f6; }
+
+        .btn-gemini { color: #1e40af; background-color: #dbeafe; }
+        .btn-gemini:hover { background-color: #bfdbfe; }
+        .spinner {
+            width: 16px; height: 16px; border: 2px solid var(--color-primary);
+            border-bottom-color: transparent; border-radius: 50%;
+            display: inline-block; box-sizing: border-box; animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+
+        .progress-container { margin-bottom: 1.5rem; }
+        .progress-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .progress-bar-bg { background-color: var(--color-border); border-radius: 9999px; height: 10px; overflow: hidden;}
+        .progress-bar-fill { background-color: var(--color-primary); height: 100%; width: 0%; transition: width 0.3s ease; }
+    </style>
+</head>
+<body>
+    <div id="app-container"></div>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        class ProjProjectEvaluation {
+            container = null;
+            elements = {};
+            state = { currentView: 'list', projects: [], selectedProjectId: null, activeTab: 'pending' };
+            centralIndicators = {
+                'ระบบ': {
+                    Performance: [
+                        {id: 1, name: "Response Time", detail: "1=ช้ามาก:ระบบตอบสนองช้ามากจนไม่สามารถใช้งานได้จริง|2=ช้า:ระบบตอบสนองค่อนข้างช้า และส่งผลกระทบต่อการทำงาน|3=ปานกลาง:ระบบมีความเร็วในการตอบสนองที่ยอมรับได้ในการใช้งานทั่วไป|4=เร็ว:ระบบตอบสนองได้อย่างรวดเร็ว ไม่รู้สึกว่าต้องรอ|5=เร็วมาก:ระบบตอบสนองรวดเร็วทันทีที่ใช้งาน"},
+                        {id: 2, name: "Throughput", detail: "1=ต่ำ:รองรับการทำงานได้น้อยมาก|2=จำกัด:รองรับการทำงานได้จำกัด|3=ตามเป้า:รองรับการทำงานได้ตามเป้าหมาย|4=ดี:รองรับการทำงานได้ดีกว่าเป้าหมาย|5=สูง:รองรับการทำงานพร้อมกันจำนวนมากได้อย่างมีประสิทธิภาพ"}
+                    ],
+                    Usability: [
+                        {id: 3, name: "User Friendly", detail: "1=ยากมาก:ผู้ใช้ไม่พอใจอย่างยิ่งและใช้งานลำบาก|2=ยาก:ผู้ใช้ไม่พอใจในการใช้งาน|3=พอใช้:ผู้ใช้รู้สึกเฉยๆ พอใช้งานได้|4=ง่าย:ผู้ใช้พึงพอใจในการใช้งาน|5=ง่ายมาก:ผู้ใช้พึงพอใจอย่างยิ่งและใช้งานง่ายมาก"},
+                        {id: 4, name: "Learnability", detail: "1=ยากมาก:เรียนรู้การใช้งานได้ยากมาก ต้องอาศัยคู่มือตลอดเวลา|2=ยาก:เรียนรู้การใช้งานได้ค่อนข้างยาก|3=พอใช้:เรียนรู้ได้ในระดับพอใช้|4=ง่าย:เรียนรู้การใช้งานได้ง่าย|5=ง่ายมาก:เรียนรู้การใช้งานได้ง่ายมาก ไม่ต้องมีคู่มือ"}
+                    ],
+                    Security: [
+                        {id: 5, name: "Data Protection", detail: "1=ไม่มี:ไม่มีมาตรการป้องกันข้อมูลที่สำคัญ|5=เข้มงวด:มีมาตรการป้องกันข้อมูลที่รัดกุมและเป็นไปตามมาตรฐาน"},
+                        {id: 6, name: "Access Control", detail: "1=ไม่มี:ไม่มีการควบคุมสิทธิ์การเข้าถึง|5=มี:มีการควบคุมสิทธิ์การเข้าถึงที่ละเอียดและเหมาะสม"}
+                    ]
+                }
+            };
+
+            constructor(param) {
+                this.container = param.container;
+                this.render();
+            }
+
+            render() {
+                const html = `
+                    <div class="proj-evaluation-scope">
+                        <div id="project-list-view" class="space-y-6">
+                            <div class="header"><div><h2>โครงการที่ได้รับมอบหมาย</h2><p>เลือกโครงการเพื่อเริ่มทำการประเมิน</p></div></div>
+                            <div class="welcome-banner">
+                                <div class="welcome-icon"><i class="fa-solid fa-hands-clapping"></i></div>
+                                <div>
+                                    <h3 class="welcome-title">สวัสดี, คุณผู้ประเมิน</h3>
+                                    <p class="welcome-text">ยินดีต้อนรับกลับมา! ขณะนี้มีโครงการที่รอการประเมินจากคุณอยู่ <strong id="pending-count">0</strong> รายการ</p>
+                                </div>
+                            </div>
+                            <div class="panel" style="padding:0;">
+                                <div class="tabs">
+                                    <button class="tab-link active" data-tab="pending">รอประเมิน</button>
+                                    <button class="tab-link" data-tab="completed">ประเมินแล้ว</button>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="standard-table">
+                                        <thead><tr><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>สถานะ</th><th>กำหนดส่ง</th><th>วันที่ประเมิน / บันทึก</th><th style="width: 150px;"></th></tr></thead>
+                                        <tbody id="project-list-table-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="evaluation-form-view" class="space-y-6 hidden">
+                             <div id="breadcrumb-container"></div>
+                             <div class="header"><h2 id="project-title-header"></h2></div>
+                             <div id="evaluation-form-container"></div>
+                             <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                                <button class="btn btn-secondary" data-action="save-draft"><i class="fa-solid fa-save"></i> บันทึกแบบร่าง</button>
+                                <button class="btn btn-primary" data-action="submit-evaluation"><i class="fa-solid fa-paper-plane"></i> ส่งผลการประเมิน</button>
+                             </div>
+                        </div>
+
+                        <div id="criteria-detail-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3 id="criteria-modal-title"></h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><div class="modal-body" id="criteria-modal-body"></div></div></div>
+                        
+                        <div id="submit-confirm-modal" class="modal-backdrop">
+                            <div class="modal-content" style="max-width: 450px; text-align: center;">
+                                <div class="modal-body">
+                                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 2.5rem; color: var(--color-warning); margin-bottom: 1rem;"></i>
+                                    <h3>ยืนยันการส่งผลการประเมิน</h3>
+                                    <p style="color: var(--color-text-muted); margin: 0.5rem 0 1.5rem 0;">
+                                        เมื่อส่งผลการประเมินแล้ว คุณจะไม่สามารถกลับมาแก้ไขข้อมูลได้อีก 
+                                        เนื่องจากข้อมูลจะถูกนำไปรวมกับผู้ประเมินท่านอื่นเพื่อคำนวณผล
+                                    </p>
+                                    <div style="display: flex; justify-content: center; gap: 0.75rem;">
+                                        <button class="btn btn-secondary" data-action="close-modal">ยกเลิก</button>
+                                        <button class="btn btn-primary" data-action="confirm-submit">ยืนยันการส่ง</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="toast-notification" class="toast"></div>
+                    </div>
+                `;
+                this.container.html(html);
+                this.init();
+            }
+
+            init() {
+                this.elements = {
+                    listView: this.container.find('#project-list-view'),
+                    formView: this.container.find('#evaluation-form-view'),
+                    listBody: this.container.find('#project-list-table-body'),
+                    breadcrumb: this.container.find('#breadcrumb-container'),
+                    projectTitleHeader: this.container.find('#project-title-header'),
+                    formContainer: this.container.find('#evaluation-form-container'),
+                    toast: this.container.find('#toast-notification'),
+                    criteriaDetailModal: this.container.find('#criteria-detail-modal'),
+                    submitConfirmModal: this.container.find('#submit-confirm-modal'),
+                    pendingCount: this.container.find('#pending-count'),
+                };
+                this._loadInitialData();
+                this._renderAll();
+                this._setupEventListeners();
+            }
+
+            _loadInitialData() {
+                this.state.projects = [
+                    {
+                        id: 1, projectName: 'โครงการพัฒนาระบบ AI ตรวจจับความผิดปกติทางการเงิน', projectLeader: 'รศ.ดร.สมชาย ใจดี',
+                        status: 'Completed', dueDate: '2025-10-10', evaluatedDate: '2025-10-08', lastSaved: '2025-10-08T10:00:00Z',
+                        evaluationForm: { quantitatives: [{ outputType: 'ระบบ', dimensions: ['Performance', 'Security'] }], qualitatives: [{ id: 101, topic: 'ข้อเสนอแนะภาพรวมโครงการ' }] }
+                    },
+                    {
+                        id: 2, projectName: 'โครงการสร้างแพลตฟอร์ม Digital Twin', projectLeader: 'ศ.ดร.สมศรี มีสุข',
+                        status: 'In Progress', dueDate: '2025-11-05', evaluatedDate: null, lastSaved: '2025-10-14T14:30:00Z',
+                        evaluationData: {
+                            ratings: { "rating-1": "4" },
+                            indicatorFeedbacks: { "feedback-ind-1": "ควรปรับปรุงความเร็วเล็กน้อย" },
+                            overallFeedbacks: {}
+                        },
+                        evaluationForm: { quantitatives: [{ outputType: 'ระบบ', dimensions: ['Performance', 'Usability'] }], qualitatives: [{ id: 201, topic: 'ข้อเสนอแนะภาพรวมโครงการ' }] }
+                    },
+                    {
+                        id: 3, projectName: 'โครงการวิจัยแบคทีเรียดื้อยา', projectLeader: 'ผศ.ดร.มานะ อดทน',
+                        status: 'Pending', dueDate: '2025-10-01', evaluatedDate: null, lastSaved: null,
+                        evaluationForm: { quantitatives: [{ outputType: 'ระบบ', dimensions: ['Performance'] }], qualitatives: [{ id: 301, topic: 'ข้อเสนอแนะภาพรวมโครงการ' }] }
+                    },
+                    {
+                        id: 4, projectName: 'โครงการพัฒนาวัสดุ Graphene', projectLeader: 'รศ.ดร.สมชาย ใจดี',
+                        status: 'Completed', dueDate: '2025-09-15', evaluatedDate: '2025-09-10', lastSaved: null,
+                        evaluationForm: { quantitatives: [], qualitatives: [{ id: 401, topic: 'ข้อเสนอแนะภาพรวมโครงการ' }] }
+                    }
+                ];
+            }
+
+            _renderAll() {
+                if (this.state.currentView === 'list') {
+                    this.elements.listView.removeClass('hidden');
+                    this.elements.formView.addClass('hidden');
+                    this._renderProjectList();
+                } else {
+                    this.elements.listView.addClass('hidden');
+                    this.elements.formView.removeClass('hidden');
+                    this._renderEvaluationForm();
+                }
+            }
+
+            _renderProjectList() {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const pendingProjects = this.state.projects.filter(p => p.status !== 'Completed');
+                this.elements.pendingCount.text(pendingProjects.length);
+
+                const filteredProjects = this.state.projects.filter(p => {
+                    const isPendingTab = this.state.activeTab === 'pending';
+                    return isPendingTab ? p.status !== 'Completed' : p.status === 'Completed';
+                });
+                
+                if (filteredProjects.length === 0) {
+                    const message = this.state.activeTab === 'pending' ? 'ไม่มีโครงการที่รอประเมิน' : 'ยังไม่มีโครงการที่ประเมินแล้ว';
+                    this.elements.listBody.html(`<tr><td colspan="6" class="placeholder-text">${message}</td></tr>`);
+                    return;
+                }
+
+                this.elements.listBody.html(filteredProjects.map(p => {
+                    const dueDate = new Date(p.dueDate);
+                    const isOverdue = dueDate < today;
+                    let statusHtml;
+                    let buttonDisabled = false;
+
+                    switch(p.status) {
+                        case 'Completed':
+                            statusHtml = `<span class="status-badge status-completed">ประเมินแล้ว</span>`;
+                            buttonDisabled = true;
+                            break;
+                        case 'In Progress':
+                             statusHtml = isOverdue ? `<span class="status-badge status-overdue">เกินกำหนด</span>` : `<span class="status-badge status-in-progress">กำลังประเมิน</span>`;
+                            break;
+                        default: // Pending
+                            statusHtml = isOverdue ? `<span class="status-badge status-overdue">เกินกำหนด</span>` : `<span class="status-badge status-pending">รอประเมิน</span>`;
+                    }
+                    
+                    const formattedDueDate = new Date(p.dueDate).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+                    
+                    let dateColumnHtml = '-';
+                    if (p.status === 'Completed' && p.evaluatedDate) {
+                        dateColumnHtml = new Date(p.evaluatedDate).toLocaleDateString('th-TH', {
+                            year: 'numeric', month: 'short', day: 'numeric'
+                        });
+                    } else if (p.status === 'In Progress' && p.lastSaved) {
+                        const lastSavedDate = new Date(p.lastSaved);
+                        const datePart = lastSavedDate.toLocaleDateString('th-TH', {
+                            year: 'numeric', month: 'short', day: 'numeric'
+                        });
+                        const timePart = lastSavedDate.toLocaleTimeString('th-TH', {
+                            hour: '2-digit', minute: '2-digit'
+                        });
+                        dateColumnHtml = `${datePart}, ${timePart} น.`;
+                    }
+
+
+                    const buttonText = p.status === 'In Progress' ? 'ประเมินต่อ' : 'ประเมิน';
+
+                    return `
+                        <tr>
+                            <td><div class="item-name">${p.projectName}</div></td>
+                            <td>${p.projectLeader}</td>
+                            <td>${statusHtml}</td>
+                            <td>${formattedDueDate}</td>
+                            <td>${dateColumnHtml}</td>
+                            <td style="text-align: right;">
+                                <button class="btn btn-primary btn-sm" data-action="evaluate" data-id="${p.id}" ${buttonDisabled ? 'disabled' : ''}>
+                                    <i class="fa-solid fa-pen-to-square"></i> ${buttonText}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join(''));
+            }
+
+            _renderEvaluationForm() {
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if (!project) return;
+                
+                const savedData = project.evaluationData || {};
+                const ratings = savedData.ratings || {};
+                const indicatorFeedbacks = savedData.indicatorFeedbacks || {};
+                const overallFeedbacks = savedData.overallFeedbacks || {};
+
+                this.elements.breadcrumb.html(`<div class="breadcrumb"><a href="#" class="breadcrumb-link" data-action="go-back">โครงการที่ได้รับมอบหมาย</a> <span style="margin: 0 0.5rem;">/</span> <span class="breadcrumb-current">${project.projectName}</span></div>`);
+                this.elements.projectTitleHeader.text(`แบบฟอร์มประเมินผลโครงการ`);
+
+                let formHtml = `
+                    <div class="panel panel-padding" style="margin-bottom: 1.5rem;">
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>ความคืบหน้า</span>
+                                <span id="progress-text">0/0</span>
+                            </div>
+                            <div class="progress-bar-bg"><div id="progress-bar-fill" class="progress-bar-fill"></div></div>
+                        </div>
+                    </div>
+                    <div class="panel panel-padding" style="margin-bottom: 1.5rem;">
+                         <div class="project-info-grid">
+                            <div><span class="info-label">ชื่อโครงการ</span><p>${project.projectName}</p></div>
+                            <div><span class="info-label">หัวหน้าโครงการ</span><p>${project.projectLeader}</p></div>
+                        </div>
+                    </div>
+                `;
+                
+                if(project.evaluationForm.quantitatives.length > 0) {
+                    formHtml += `<div class="panel"><div class="panel-padding"><div class="section-title"><i class="fa-solid fa-calculator icon"></i><div><h3>การประเมินเชิงปริมาณ</h3><p class="text-muted">กรุณาให้คะแนนและข้อเสนอแนะในแต่ละตัวชี้วัด</p></div></div>`;
+                    project.evaluationForm.quantitatives.forEach(q => {
+                        formHtml += `<div class="eval-form-section"><h4>ประเภทผลผลิต: ${q.outputType}</h4>`;
+                        q.dimensions.forEach(dim => {
+                            const indicators = this.centralIndicators[q.outputType]?.[dim] || [];
+                             if (indicators.length > 0) {
+                                formHtml += `<div class="table-wrapper" style="margin-top: 1rem;"><h5>${dim}</h5><table class="standard-table"><thead><tr><th>ตัวชี้วัด</th><th style="width: 400px; text-align: center;">ระดับคะแนน</th><th style="width: 120px;"></th></tr></thead><tbody>`;
+                                indicators.forEach(ind => {
+                                    const savedRating = ratings[`rating-${ind.id}`];
+                                    const savedFeedback = indicatorFeedbacks[`feedback-ind-${ind.id}`] || '';
+                                    const feedbackVisible = savedFeedback ? '' : 'hidden';
+                                    const buttonVisible = savedFeedback ? 'hidden' : '';
+
+                                    const ratingOptions = ind.detail.split('|').map(r => { const parts=r.split(':'), val=parts[0].split('=')[0], short=parts[0].split('=')[1]; return {value: val, shortLabel: short, fullLabel: parts[1]};});
+                                    const detailString = ratingOptions.map(r => `<li><b>${r.value}</b>: ${r.fullLabel}</li>`).join('');
+                                    formHtml += `
+                                        <tr>
+                                            <td class="indicator-cell">${ind.name}</td>
+                                            <td class="indicator-cell">
+                                                <div class="rating-button-group">${ratingOptions.map(r => `
+                                                    <div>
+                                                        <input type="radio" name="rating-${ind.id}" value="${r.value}" id="rating-${ind.id}-${r.value}" ${savedRating === r.value ? 'checked' : ''}>
+                                                        <label class="rating-label" for="rating-${ind.id}-${r.value}"><span class="rating-score">${r.value}</span></label>
+                                                    </div>`).join('')}
+                                                </div>
+                                                <div class="indicator-feedback-container">
+                                                     <button class="btn-add-feedback ${buttonVisible}" data-action="toggle-indicator-feedback"><i class="fa-solid fa-plus"></i> เพิ่มข้อเสนอแนะ</button>
+                                                     <div class="feedback-input-wrapper ${feedbackVisible}">
+                                                        <label for="feedback-ind-${ind.id}" class="feedback-label">ข้อเสนอแนะสำหรับตัวชี้วัดนี้:</label>
+                                                        <textarea id="feedback-ind-${ind.id}" rows="2" placeholder="กรอกข้อเสนอแนะ (ถ้ามี)...">${savedFeedback}</textarea>
+                                                        <div class="feedback-actions">
+                                                            <button class="btn-feedback-action btn-gemini" data-action="generate-feedback"><i style="margin: 0;">✨</i> ช่วยเขียน</button>
+                                                            <button class="btn-feedback-action clear" data-action="clear-indicator-feedback"><i class="fa-solid fa-eraser"></i> ล้าง</button>
+                                                            <button class="btn-feedback-action close" data-action="close-indicator-feedback"><i class="fa-solid fa-times"></i> ปิด</button>
+                                                            <div class="spinner hidden"></div>
+                                                        </div>
+                                                     </div>
+                                                </div>
+                                            </td>
+                                            <td class="indicator-cell" style="text-align: center;"><button class="btn btn-secondary btn-sm" data-action="show-criteria-details" data-indicator-name="${ind.name}" data-detail="${detailString}">รายละเอียด</button></td>
+                                        </tr>`;
+                                });
+                                formHtml += '</tbody></table></div>';
+                            }
+                        });
+                        formHtml += `</div>`;
+                    });
+                    formHtml += '</div></div>';
+                }
+                
+                 if(project.evaluationForm.qualitatives.length > 0) {
+                     formHtml += `<div class="panel" style="margin-top: 1.5rem;"><div class="panel-padding"><div class="section-title"><i class="fa-solid fa-comments icon"></i><div><h3>ข้อเสนอแนะภาพรวม</h3><p class="text-muted">กรุณาให้ข้อคิดเห็นสำหรับโครงการโดยรวม</p></div></div>`;
+                     project.evaluationForm.qualitatives.forEach(q => {
+                         const savedOverallFeedback = overallFeedbacks[`feedback-${q.id}`] || '';
+                         formHtml += `<div class="eval-form-section" style="margin-bottom: 1rem;"><label for="feedback-${q.id}">${q.topic}</label><textarea id="feedback-${q.id}" rows="4">${savedOverallFeedback}</textarea>
+                                      <div class="feedback-actions" style="margin-top: 1rem;">
+                                        <button class="btn-feedback-action btn-gemini" data-action="generate-feedback" data-context="overall"><i style="margin: 0;">✨</i> ช่วยเขียนภาพรวม</button>
+                                        <div class="spinner hidden"></div>
+                                      </div>
+                                    </div>`;
+                     });
+                     formHtml += '</div></div>';
+                 }
+                this.elements.formContainer.html(formHtml);
+                this._updateProgress();
+            }
+
+            _setupEventListeners() {
+                this.container.on('click', '[data-action]', (e) => {
+                    e.preventDefault();
+                    const actionBtn = $(e.currentTarget);
+                    const action = actionBtn.data('action');
+                    switch (action) {
+                        case 'evaluate': this._switchView('form', actionBtn.data('id')); break;
+                        case 'go-back': this._switchView('list'); break;
+                        case 'save-draft': this._handleSaveDraft(); break;
+                        case 'submit-evaluation': this._showSubmitConfirmation(); break;
+                        case 'confirm-submit': this._handleSubmitEvaluation(); break;
+                        case 'show-criteria-details': this._showCriteriaDetails(actionBtn.data('indicator-name'), actionBtn.data('detail')); break;
+                        case 'close-modal': this._hideModal(actionBtn.closest('.modal-backdrop')); break;
+                        case 'generate-feedback': this._handleGenerateFeedback(actionBtn); break;
+                        case 'toggle-indicator-feedback':
+                            actionBtn.addClass('hidden').closest('.indicator-feedback-container').find('.feedback-input-wrapper').removeClass('hidden').find('textarea').focus();
+                            break;
+                        case 'clear-indicator-feedback':
+                            actionBtn.closest('.feedback-input-wrapper').find('textarea').val('');
+                            break;
+                        case 'close-indicator-feedback':
+                             const wrapper = actionBtn.closest('.feedback-input-wrapper');
+                             if (wrapper.find('textarea').val().trim() === '') {
+                                 wrapper.addClass('hidden').closest('.indicator-feedback-container').find('.btn-add-feedback').removeClass('hidden');
+                             } else {
+                                 this._showToast("กรุณาล้างข้อความก่อนปิด", "error");
+                             }
+                            break;
+                    }
+                });
+                this.container.on('click', '.tab-link', (e) => this._handleSwitchTab(e));
+                this.container.on('change', 'input[type="radio"]', () => this._updateProgress());
+            }
+
+            async _handleGenerateFeedback(button) {
+                const context = button.data('context');
+                const actionsWrapper = button.parent();
+                const spinner = actionsWrapper.find('.spinner');
+                let prompt = '';
+                let targetTextarea;
+
+                if (context === 'overall') {
+                    targetTextarea = button.closest('.eval-form-section').find('textarea');
+                    const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                    prompt = `ในฐานะผู้ประเมินโครงการมืออาชีพ จงเขียนข้อเสนอแนะภาพรวมสำหรับโครงการ "${project.projectName}" ในเชิงสร้างสรรค์เป็นภาษาไทย โดยอาจแนะนำจุดที่ควรพัฒนาหรือชื่นชมจุดแข็งของโครงการก็ได้`;
+                } else {
+                    const row = button.closest('tr');
+                    targetTextarea = row.find('textarea');
+                    const indicatorName = row.find('.indicator-cell').first().text();
+                    const score = row.find('input[type="radio"]:checked').val();
+                    const criteria = row.find('[data-action="show-criteria-details"]').data('detail');
+
+                    if (!score) {
+                        this._showToast("กรุณาให้คะแนนก่อนสร้างข้อเสนอแนะ", "error");
+                        return;
+                    }
+                    prompt = `ในฐานะผู้ประเมินโครงการมืออาชีพ จงเขียนข้อเสนอแนะสำหรับตัวชี้วัด "${indicatorName}" ที่ได้คะแนน ${score} จากเกณฑ์: ${criteria.replace(/<li>/g, '').replace(/<\/li>/g, '; ').replace(/<b>/g, '').replace(/<\/b>/g, '')} โดยเขียนเป็นภาษาไทยที่สุภาพและสร้างสรรค์`;
+                }
+
+                button.addClass('hidden');
+                spinner.removeClass('hidden');
+
+                try {
+                    const generatedText = await this._callGeminiApi(prompt);
+                    targetTextarea.val(generatedText).trigger('input');
+                } catch (error) {
+                    this._showToast("เกิดข้อผิดพลาดในการเรียกใช้ AI", "error");
+                } finally {
+                    spinner.addClass('hidden');
+                    button.removeClass('hidden');
+                }
+            }
+            
+            async _callGeminiApi(prompt, retries = 3, delay = 1000) {
+                const apiKey = ""; // Canvas will provide this
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const payload = { contents: [{ parts: [{ text: prompt }] }] };
+
+                for (let i = 0; i < retries; i++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            return candidate.content.parts[0].text;
+                        } else {
+                            throw new Error('Invalid response structure from API.');
+                        }
+                    } catch (error) {
+                        if (i === retries - 1) throw error;
+                        await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+                    }
+                }
+            }
+
+
+            _updateProgress() {
+                const totalIndicators = this.elements.formContainer.find('.rating-button-group').length;
+                const completedIndicators = this.elements.formContainer.find('input[type="radio"]:checked').length;
+                const percentage = totalIndicators > 0 ? (completedIndicators / totalIndicators) * 100 : 0;
+                
+                this.container.find('#progress-bar-fill').css('width', `${percentage}%`);
+                this.container.find('#progress-text').text(`${completedIndicators}/${totalIndicators}`);
+            }
+
+            _handleSaveDraft() {
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if (!project) return;
+                
+                const evaluationData = { ratings: {}, indicatorFeedbacks: {}, overallFeedbacks: {} };
+                this.elements.formContainer.find('input[type="radio"]:checked').each((_, el) => {
+                    evaluationData.ratings[el.name] = el.value;
+                });
+                this.elements.formContainer.find('textarea[id^="feedback-ind-"]').each((_, el) => {
+                    if (el.value) evaluationData.indicatorFeedbacks[el.id] = el.value;
+                });
+                this.elements.formContainer.find('textarea[id^="feedback-"]:not([id^="feedback-ind-"])').each((_, el) => {
+                    if (el.value) evaluationData.overallFeedbacks[el.id] = el.value;
+                });
+
+                project.evaluationData = evaluationData;
+                project.status = 'In Progress';
+                project.lastSaved = new Date().toISOString();
+                
+                this._showToast("บันทึกแบบร่างเรียบร้อยแล้ว", 'success');
+            }
+            
+            _showSubmitConfirmation() {
+                this._showModal(this.elements.submitConfirmModal);
+            }
+
+            _handleSubmitEvaluation() {
+                this._hideModal(this.elements.submitConfirmModal);
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                project.status = 'Completed';
+                project.evaluatedDate = new Date().toISOString().split('T')[0];
+                this._showToast("ส่งผลการประเมินเรียบร้อยแล้ว", 'success');
+                setTimeout(() => this._switchView('list'), 1500);
+            }
+
+            _showToast(message, type) {
+                const toast = this.elements.toast;
+                toast.text(message);
+                toast.css('background-color', type === 'error' ? '#b91c1c' : '#111827');
+                toast.addClass('show');
+                setTimeout(() => toast.removeClass('show'), 3000);
+            }
+
+            _handleSwitchTab(e) {
+                const tabButton = $(e.currentTarget);
+                this.state.activeTab = tabButton.data('tab');
+                this.container.find('.tab-link').removeClass('active');
+                tabButton.addClass('active');
+                this._renderProjectList();
+            }
+
+            _switchView(view, id = null) {
+                this.state.currentView = view;
+                this.state.selectedProjectId = id;
+                window.scrollTo(0, 0);
+                this._renderAll();
+            }
+
+            _showCriteriaDetails(name, detail) {
+                this.elements.criteriaDetailModal.find('#criteria-modal-title').text(`รายละเอียดเกณฑ์: ${name}`);
+                this.elements.criteriaDetailModal.find('#criteria-modal-body').html(`<ul>${detail}</ul>`);
+                this._showModal(this.elements.criteriaDetailModal);
+            }
+
+            _showModal(modal) { modal.addClass('show'); }
+            _hideModal(modal) { modal.removeClass('show'); }
+        }
+
+        $(document).ready(() => new ProjProjectEvaluation({ container: $('#app-container') }));
+    </script>
+</body>
+</html>
+

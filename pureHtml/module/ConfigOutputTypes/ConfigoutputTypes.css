@@ -1,0 +1,14 @@
+.output-types-scope .table-wrapper { overflow-x: auto; }
+.output-types-scope .main-table { width: 100%; border-collapse: collapse; text-align: left; }
+.output-types-scope .main-table th, .output-types-scope .main-table td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; vertical-align: middle;}
+.output-types-scope .main-table thead { background-color: #f9fafb; }
+.output-types-scope .main-table th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); }
+.output-types-scope .main-table tbody tr:hover { background-color: #f9fafb; }
+.output-types-scope .item-name { font-weight: 600; color: #111827; }
+.output-types-scope .action-buttons { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.output-types-scope .action-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-text-muted); transition: all 0.2s; background: none; border: none; cursor: pointer; }
+.output-types-scope .action-btn:hover { background-color: #f3f4f6; color: var(--color-text); }
+.output-types-scope .placeholder-text { text-align: center; padding: 2rem; color: var(--color-text-muted); }
+.confirm-modal-content i { font-size: 2.25rem; color: #f59e0b; }
+.confirm-modal-content h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0.5rem 0; }
+.confirm-modal-content p { color: var(--color-text-muted); margin: 0 0 1.5rem 0; }

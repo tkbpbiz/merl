@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjManagement Module (UI & Logic Complete)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap');
+        :root {
+            --color-text: #1f2937; --color-text-muted: #6b7280; --color-bg: #f9fafb; --color-surface: #ffffff;
+            --color-border: #e5e7eb; --color-primary: #4f46e5; --color-primary-hover: #4338ca;
+            --color-primary-light: #e0e7ff; --color-success: #057a55; --color-success-light: #def7ec;
+            --color-warning: #b45309; --color-info: #1c64f2; --color-info-light: #e1effe;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --rounded-xl: 0.75rem; --rounded-lg: 0.5rem;
+        }
+        body { font-family: 'Sarabun', 'Inter', sans-serif; background-color: var(--color-bg); color: var(--color-text); margin: 0; padding: 2rem; }
+        .hidden { display: none !important; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+        .header { display: flex; flex-direction: column; gap: 1rem; }
+        @media (min-width: 768px) { .header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .header h2 { font-size: 1.875rem; font-weight: 800; margin: 0; line-height: 1.2; }
+        .header p { margin-top: 0.25rem; color: var(--color-text-muted); }
+        .panel { background-color: var(--color-surface); border-radius: var(--rounded-xl); box-shadow: var(--shadow-lg); }
+        .panel-padding { padding: 1.5rem; }
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem; }
+        input[type="text"], input[type="email"], input[type="date"], input[type="number"], select, textarea { width: 100%; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-sizing: border-box; font-family: inherit; transition: all 0.2s ease; }
+        input:focus, select:focus, textarea:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-light); }
+        select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2.5rem; }
+        .btn { padding: 0.625rem 1.25rem; border-radius: var(--rounded-lg); font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: var(--color-primary-hover); }
+        .btn-secondary { background-color: var(--color-surface); border-color: var(--color-border); color: #374151; }
+        .btn-secondary:hover { background-color: #f3f4f6; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn i { margin-right: 0.5rem; }
+        .btn-danger { background-color: #dc2626; color: white; }
+        .btn-danger:hover { background-color: #b91c1c; }
+        
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0,0,0,0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.3s; }
+        .modal-backdrop.show { opacity: 1; visibility: visible; }
+        .modal-content { background-color: var(--color-surface); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 640px; transform: scale(0.95); transition: transform 0.3s; }
+        .modal-backdrop.show .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+        .modal-close-btn { font-size: 1.5rem; color: #9ca3af; background: none; border: none; cursor: pointer; }
+        .modal-body { padding: 1.5rem; }
+        .button-group { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+        .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background-color: #111827; color: white; padding: 0.75rem 1.5rem; border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); z-index: 100; transform: translateY(5rem); opacity: 0; transition: transform 0.5s, opacity 0.5s; display: flex; align-items: center; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { margin-right: 0.75rem; }
+        .toast.success .toast-icon { color: #4ade80; }
+        .toast.error .toast-icon { color: #f87171; }
+
+        .proj-management-scope .toolbar { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--color-border); }
+        @media (min-width: 768px) { .proj-management-scope .toolbar { flex-direction: row; justify-content: flex-start; align-items: center; } }
+        .proj-management-scope .search-filter-group { display: flex; flex-direction: column; gap: 1rem; }
+        @media (min-width: 640px) { .proj-management-scope .search-filter-group { flex-direction: row; align-items: center; } }
+        .proj-management-scope .search-wrapper { position: relative; }
+        .proj-management-scope .search-wrapper .fa-search { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); }
+        .proj-management-scope div.search-wrapper input.search-input { padding-left: 2.5rem; min-width: 250px; }
+        .proj-management-scope .search-filter-group select { width: auto; min-width: 200px; }
+        .proj-management-scope .table-wrapper { overflow-x: auto; }
+        .proj-management-scope .main-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .proj-management-scope .main-table th, .proj-management-scope .main-table td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; vertical-align: middle;}
+        .proj-management-scope .main-table thead { background-color: #f9fafb; }
+        .proj-management-scope .main-table th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); }
+        .proj-management-scope .main-table tbody tr:hover { background-color: #f9fafb; }
+        .proj-management-scope .item-name { font-weight: 600; color: #111827; }
+        .proj-management-scope .item-subtext { font-size: 0.875rem; color: var(--color-text-muted); }
+        .proj-management-scope .action-buttons { display: flex; gap: 0.5rem; justify-content: flex-end; }
+        .proj-management-scope .action-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-text-muted); transition: all 0.2s; background: none; border: none; cursor: pointer; }
+        .proj-management-scope .action-btn:hover:not(:disabled) { background-color: #f3f4f6; color: var(--color-text); }
+        .proj-management-scope .action-btn:disabled { color: #d1d5db; cursor: not-allowed; }
+        .proj-management-scope .placeholder-text { text-align: center; padding: 2rem; color: var(--color-text-muted); }
+        .proj-management-scope .placeholder-text small { display: block; margin-top: 0.5rem; font-size: 0.875rem; }
+        .confirm-modal-content i { font-size: 2.25rem; color: var(--color-warning); }
+        .confirm-modal-content h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0.5rem 0; }
+        .confirm-modal-content p { color: var(--color-text-muted); margin: 0 0 1.5rem 0; }
+        .details-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; font-size: 0.875rem; }
+        @media (min-width: 768px) { .details-grid { grid-template-columns: repeat(3, 1fr); } }
+        .details-item { display: flex; flex-direction: column; }
+        .details-item .label-cell { font-weight: 600; color: var(--color-text-muted); margin-bottom: 0.25rem; }
+        .breadcrumb { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .breadcrumb .breadcrumb-link { color: var(--color-primary); text-decoration: none; font-weight: 500; }
+        .breadcrumb .breadcrumb-link:hover { text-decoration: underline; }
+        .breadcrumb .breadcrumb-separator { color: var(--color-text-muted); }
+        .breadcrumb .breadcrumb-current { font-weight: 600; color: var(--color-text); }
+        .pagination-container { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; gap: 1rem; border-top: 1px solid var(--color-border);}
+        @media (min-width: 640px) { .pagination-container { flex-direction: row; } }
+        .pagination-info { font-size: 0.875rem; color: var(--color-text-muted); }
+        .pagination-nav { display: flex; align-items: center; gap: 0.25rem; }
+        .page-link { min-width: 40px; height: 40px; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); background-color: var(--color-surface); color: var(--color-text); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .page-link:hover { background-color: #f3f4f6; border-color: #d1d5db; }
+        .page-link.active { background-color: var(--color-primary-light); border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+        .page-link:disabled { opacity: 0.5; cursor: not-allowed; background-color: #f9fafb; }
+        #main-tabs-nav { border-bottom: 1px solid var(--color-border); }
+        .tab-link { padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-size: 1rem; font-weight: 500; color: var(--color-text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+        .tab-link:hover { color: var(--color-text); }
+        .tab-link.active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600; }
+        .tab-content { padding-top: 1.5rem; }
+        .status-badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
+        .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+        .status-evaluated { background-color: var(--color-success-light); color: var(--color-success); } .status-evaluated::before { background-color: #10b981; }
+        .status-accepted { background-color: var(--color-info-light); color: var(--color-info); } .status-accepted::before { background-color: var(--color-info); }
+        .status-invited { background-color: var(--color-warning-light); color: var(--color-warning); } .status-invited::before { background-color: #f59e0b; }
+        .status-submitted { background-color: var(--color-info-light); color: var(--color-info); } .status-submitted::before { background-color: var(--color-info); }
+        .status-in-progress { background-color: var(--color-primary-light); color: var(--color-primary); } .status-in-progress::before { background-color: var(--color-primary); }
+        .status-completed { background-color: var(--color-success-light); color: var(--color-success); } .status-completed::before { background-color: #10b981; }
+        .status-pending { background-color: #f3f4f6; color: #6b7280; } .status-pending::before { background-color: #9ca3af; }
+        .form-grid-assign { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 1024px) { .form-grid-assign { grid-template-columns: 1fr 1fr 1fr auto; align-items: flex-end; } }
+        .autocomplete-wrapper { position: relative; }
+        .autocomplete-results { position: absolute; top: 100%; left: 0; right: 0; background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); z-index: 10; margin-top: 0.25rem; max-height: 200px; overflow-y: auto; }
+        .autocomplete-item { padding: 0.75rem 1rem; cursor: pointer; }
+        .autocomplete-item:hover { background-color: #f9fafb; }
+        .autocomplete-item-name { font-weight: 500; }
+        .autocomplete-item-email { font-size: 0.75rem; color: var(--color-text-muted); }
+        .multi-select-container { position: relative; }
+        .multi-select-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-sizing: border-box; text-align: left; cursor: pointer; }
+        .multi-select-text.placeholder { color: var(--color-text-muted); }
+        .multi-select-dropdown { position: absolute; top: 100%; left: 0; right: 0; background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); z-index: 10; margin-top: 0.25rem; max-height: 200px; overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s ease; }
+        .multi-select-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .multi-select-option { display: block; padding: 0.75rem 1rem; cursor: pointer; }
+        .multi-select-option:hover { background-color: #f9fafb; }
+        .multi-select-option input { margin-right: 0.75rem; }
+        .proj-management-scope .sub-header { font-size: 1.125rem; font-weight: 600; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); margin-bottom: 1.5rem; }
+        .proj-management-scope .sub-tab-link { padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-size: 1rem; font-weight: 500; color: var(--color-text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+        .proj-management-scope .sub-tab-link:hover { color: var(--color-text); }
+        .proj-management-scope .sub-tab-link.active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600; }
+        .proj-management-scope .sub-tab-content { display: none; }
+        .proj-management-scope .sub-tab-content.active { display: block; padding: 1.5rem; }
+        .proj-management-scope .progress-bar-container { background-color: #e9ecef; border-radius: var(--rounded-lg); overflow: hidden; height: 1.25rem;}
+        .proj-management-scope .progress-bar { background-color: var(--color-success); height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; }
+        .proj-management-scope .add-activity-form { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: flex-end; padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); }
+        @media (min-width: 1024px) { .proj-management-scope .add-activity-form { grid-template-columns: 3fr 1fr 1fr auto auto; } }
+        .proj-management-scope .gantt-container { margin-top: 1.5rem; position: relative; font-size: 0.875rem; overflow-x: auto; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); }
+        .proj-management-scope .gantt-grid { display: grid; border-left: 1px solid var(--color-border); border-top: 1px solid var(--color-border); min-width: 800px; }
+        .proj-management-scope .gantt-header { display: contents; text-align: center; font-weight: 600; background-color: #f9fafb; }
+        .proj-management-scope .gantt-header > div { padding: 0.5rem; border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+        .proj-management-scope .gantt-row { display: contents; }
+        .proj-management-scope .gantt-row:hover .gantt-bar-wrapper { background-color: #f9fafb; }
+        .proj-management-scope .gantt-activity-name { padding: 0.75rem 1rem; border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .proj-management-scope .gantt-bar-wrapper { position: relative; grid-column: 2; border-bottom: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
+        .proj-management-scope .gantt-bar { position: absolute; top: 50%; transform: translateY(-50%); height: 28px; background-color: var(--color-primary-light); border-radius: var(--rounded-lg); border: 1px solid var(--color-primary); overflow: hidden; cursor: pointer;}
+        .proj-management-scope .gantt-bar-progress { height: 100%; background-color: var(--color-primary); color: white; display: flex; align-items: center; padding-left: 8px; font-size: 0.75rem; white-space: nowrap; }
+
+        .proj-management-scope .sub-tab-nav { border-bottom: 1px solid var(--color-border); }
+        .proj-management-scope .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .proj-management-scope .section-header h4 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+        .proj-management-scope .config-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @media (min-width: 768px) { .proj-management-scope .config-grid { grid-template-columns: minmax(200px, 1fr) 2fr; } }
+        .proj-management-scope .dimension-list { display: flex; flex-direction: column; gap: 0.25rem; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); padding: 0.5rem; }
+        .proj-management-scope .dimension-list label { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: var(--rounded-lg); cursor: pointer; margin-bottom: 0; }
+        .proj-management-scope .dimension-list label:hover { background-color: #f9fafb; }
+        .proj-management-scope .dimension-list input { accent-color: var(--color-primary); }
+        .proj-management-scope .dimension-list input:checked + span { color: var(--color-primary); font-weight: 600; }
+        .proj-management-scope .indicator-selection-table { width: 100%; }
+        .proj-management-scope .indicator-selection-table th, .proj-management-scope .indicator-selection-table td { padding: 0.75rem; border-bottom: 1px solid var(--color-border); text-align: left; }
+        .proj-management-scope .indicator-selection-table th { font-weight: 600; font-size: 0.75rem; color: var(--color-text-muted); }
+        .proj-management-scope .indicator-selection-table tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <div id="app-container"></div>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        class ProjProjectManagement {
+            container = null; 
+            elements = {};
+            state = {
+                currentView: 'list', projects: [], filteredProjects: [], currentPage: 1, itemsPerPage: 10,
+                outputTypes: [], evaluators: [], selectedProjectId: null, activeTab: 'outputs', 
+                activeIndicatorSubTab: 'proposal-indicators', activePlanSubTab: 'by-gantt',
+                editingOutputId: null, editingPlanTaskId: null, selectedEvaluator: null, deleteAction: null,
+                activities: [], editingCustomIndicator: null, 
+                selectedIndicators: { proposal: [], plan: [], central: [] }
+            };
+            centralIndicators = {
+                'ระบบ': {
+                    Performance: [ {id: 1, name: "Response Time"}, {id: 2, name: "Throughput"} ],
+                    Usability: [ {id: 3, name: "User Friendly"}, {id: 4, name: "Learnability"} ],
+                    Security: [ {id: 5, name: "Data Protection"}, {id: 6, name: "Access Control"} ]
+                },
+                'อัลกอริธึม': { 
+                    Performance: [{id: 7, name: "Time Complexity"}],
+                    Accuracy: [{id: 9, name: "Precision"}, {id: 10, name: "Recall"}]
+                },
+                'ฐานข้อมูล': { 
+                    Performance: [{id: 8, name: "Query Speed"}],
+                    Integrity: [{id: 11, name: "Data Consistency"}]
+                },
+                'ชุดข้อมูล': {
+                    Quality: [{id: 12, name: "Accuracy"}, {id: 13, name: "Completeness"}],
+                    Compliance: [{id: 14, name: "Open Format"}]
+                }
+            };
+
+            constructor(container) {
+                this.container = container;
+                this.render();
+            }
+
+            render() {
+                const html = `
+                    <div class="merl-module-container proj-management-scope">
+                        <!-- Project List View -->
+                        <div id="project-list-view" class="space-y-6">
+                            <div class="header"><div><h2>จัดการโครงการ</h2><p>เลือกโครงการเพื่อจัดการข้อมูลผลผลิต, ผู้ประเมิน, ตัวชี้วัด และแผนการดำเนินงาน</p></div></div>
+                            <div class="panel" style="padding:0;">
+                                <div class="toolbar"><div class="search-filter-group"><div class="search-wrapper"><i class="fa-solid fa-search"></i><input type="text" id="project-search-input" placeholder="ค้นหาโครงการ..." class="search-input"></div><select id="project-year-filter"></select></div></div>
+                                <div class="table-wrapper"><table class="main-table"><thead><tr><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>ปีงบประมาณ</th><th>ผู้ประเมิน</th><th style="width: 180px;"></th></tr></thead><tbody id="project-list-table-body"></tbody></table></div>
+                                <div id="project-list-pagination-container" class="pagination-container"></div>
+                            </div>
+                        </div>
+                        <!-- Project Details View -->
+                        <div id="project-management-view" class="space-y-6 hidden">
+                            <div id="breadcrumb-container" class="breadcrumb"></div>
+                            <div class="header"><h2 id="project-title-header"></h2></div>
+                            <div class="panel panel-padding"><h4 class="panel-title" style="margin-bottom: 1rem;"><i class="fa-solid fa-clipboard-list"></i> รายละเอียดโครงการ</h4><div id="project-details-container"></div></div>
+                            <div class="tabs" id="main-tabs-nav"></div>
+                            <div id="outputs-tab-content" class="tab-content"><div class="panel"><div class="panel-header-actions" style="padding: 1.5rem; border-bottom: 1px solid var(--color-border);"><h4 class="panel-title"><i class="fa-solid fa-cubes"></i> ผลผลิตของโครงการ</h4><button data-action="add-output" class="btn btn-primary"><i class="fa-solid fa-plus"></i> เพิ่มผลผลิต</button></div><div class="table-wrapper"><table class="main-table"><thead><tr><th>ชื่อผลผลิต</th><th>ประเภท</th><th>ไฟล์แนบ</th><th style="width: 150px; text-align: right;">การดำเนินการ</th></tr></thead><tbody id="output-list-table-body"></tbody></table></div></div></div>
+                            <div id="evaluators-tab-content" class="tab-content"><div class="panel"><div class="panel-padding"><h4 class="panel-title" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-user-plus"></i> เพิ่มผู้ประเมิน</h4><form id="assign-form" class="form-grid-assign"><div class="autocomplete-wrapper"><label for="evaluator-search">ค้นหาผู้ประเมิน</label><input type="text" id="evaluator-search" placeholder="พิมพ์เพื่อค้นหา..." autocomplete="off" required><div id="evaluator-search-results" class="autocomplete-results hidden"></div></div><div><label>ประเภทผู้ประเมิน</label><select id="evaluator-type-select"><option value="ผู้เชี่ยวชาญ">ผู้เชี่ยวชาญ</option><option value="ผู้ทรงคุณวุฒิ">ผู้ทรงคุณวุฒิ</option></select></div><div class="multi-select-container"><label>ขอบเขตการประเมิน</label><button type="button" id="scope-select-btn" class="multi-select-btn"><span id="scope-select-text" class="multi-select-text placeholder">-- เลือกประเภทผลผลิต --</span><i class="fa-solid fa-chevron-down"></i></button><div id="scope-select-dropdown" class="multi-select-dropdown"></div></div><button type="submit" class="btn btn-primary" style="height: 44px;">ส่งคำเชิญ</button></form></div><div class="panel-header-actions" style="padding: 1.5rem; border-top: 1px solid var(--color-border);"><h4 class="panel-title"><i class="fa-solid fa-users-viewfinder"></i> ผู้ประเมินที่ได้รับมอบหมาย</h4></div><div class="table-wrapper"><table class="main-table"><thead><tr><th>ชื่อผู้ประเมิน</th><th>ประเภท</th><th>ขอบเขตการประเมิน</th><th>สถานะ</th><th style="width: 150px; text-align: right;">การดำเนินการ</th></tr></thead><tbody id="assigned-list-table-body"></tbody></table></div></div></div>
+                            <div id="indicators-tab-content" class="tab-content"><div class="panel" style="padding: 0;"><div class="tabs sub-tab-nav"><button class="sub-tab-link active" data-tab="proposal-indicators"><i class="fa-solid fa-file-signature"></i>ตามข้อเสนอโครงการ</button><button class="sub-tab-link" data-tab="plan-indicators"><i class="fa-solid fa-sitemap"></i>จากแผนงานที่กำกับ</button><button class="sub-tab-link" data-tab="central-indicators"><i class="fa-solid fa-cube"></i>เพื่อประเมินผลผลิต</button></div><div id="proposal-indicators" class="sub-tab-content active"><div class="section-header"><h4>ตัวชี้วัดที่กำหนดเองตามข้อเสนอโครงการ</h4><button class="btn btn-secondary" data-action="add-custom-indicator" data-type="proposal"><i class="fa-solid fa-plus"></i>เพิ่มตัวชี้วัด</button></div><div class="table-wrapper"><table class="main-table"><thead><tr><th>ชื่อตัวชี้วัด</th><th>คำอธิบาย/เกณฑ์</th><th style="width: 100px;"></th></tr></thead><tbody id="proposal-indicator-list"></tbody></table></div></div><div id="plan-indicators" class="sub-tab-content"><div class="section-header"><h4>ตัวชี้วัดที่กำหนดเองจากแผนงานที่กำกับ</h4><button class="btn btn-secondary" data-action="add-custom-indicator" data-type="plan"><i class="fa-solid fa-plus"></i>เพิ่มตัวชี้วัด</button></div><div class="table-wrapper"><table class="main-table"><thead><tr><th>ชื่อตัวชี้วัด</th><th>คำอธิบาย/เกณฑ์</th><th style="width: 100px;"></th></tr></thead><tbody id="plan-indicator-list"></tbody></table></div></div><div id="central-indicators" class="sub-tab-content"><div class="config-grid"><div class="panel" style="padding: 1.5rem;"><div><label for="output-type-select">1. เลือกประเภทผลผลิต</label><select id="output-type-select"></select></div><div class="dimension-list" style="margin-top: 1.5rem;"></div></div><div class="panel" style="padding: 1.5rem;"><label>2. เลือกตัวชี้วัดจากคลังกลาง</label><div class="table-wrapper" style="border: 1px solid var(--color-border); border-radius: var(--rounded-lg); min-height: 200px;"><table class="indicator-selection-table"><thead><tr><th style="width: 50px; text-align: center;"><input type="checkbox" id="select-all-indicators"></th><th>ตัวชี้วัด</th></tr></thead><tbody id="indicator-selection-body"></tbody></table></div><div class="button-group" style="justify-content: flex-start; margin-top: 1rem;"><button class="btn btn-primary" data-action="add-central-indicators"><i class="fa-solid fa-plus"></i>เพิ่มตัวชี้วัดที่เลือก</button></div></div></div><div style="margin-top: 1.5rem;"><div class="section-header"><h5>ตัวชี้วัดผลผลิตที่เลือก</h5></div><div class="table-wrapper"><table class="main-table"><thead><tr><th>ชื่อตัวชี้วัด</th><th style="width: 50px;"></th></tr></thead><tbody id="selected-indicators-list"></tbody></table></div></div></div></div></div>
+                            <div id="plan-tab-content" class="tab-content"><div class="panel" style="padding: 0;"><div class="panel-padding" style="border-bottom: 1px solid var(--color-border);"><h3 class="sub-header" style="margin:0;">กำหนดรอบการติดตามโครงการ</h3></div><div class="tabs sub-tab-nav"><button class="sub-tab-link active" data-tab="by-gantt"><i class="fa-solid fa-chart-gantt" style="margin-right:8px;"></i>ตามแผนกำหนดการดำเนินกิจกรรม</button><button class="sub-tab-link" data-tab="by-period"><i class="fa-solid fa-calendar-alt" style="margin-right:8px;"></i>กำหนดตามระยะเวลา</button></div><div id="by-gantt-content" class="sub-tab-content active"><form id="activity-form" class="add-activity-form"><div><label for="activity-name">ชื่อกิจกรรม</label><input type="text" id="activity-name" required></div><div><label for="activity-start">วันที่เริ่มต้น</label><input type="date" id="activity-start" required></div><div><label for="activity-end">วันที่สิ้นสุด</label><input type="date" id="activity-end" required></div><button type="submit" id="activity-submit-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> เพิ่มกิจกรรม</button><button type="button" id="cancel-edit-activity-btn" class="btn btn-secondary hidden" data-action="cancel-edit-activity">ยกเลิก</button></form><div class="table-wrapper"><table class="main-table"><thead><tr><th>กิจกรรม</th><th>เริ่ม</th><th>สิ้นสุด</th><th>สถานะ</th><th>ความคืบหน้า</th><th style="width: 180px; text-align:right;">การดำเนินการ</th></tr></thead><tbody id="task-table-body"></tbody></table></div><div class="gantt-container" id="gantt-container"></div></div><div id="by-period-content" class="sub-tab-content"><div class="section-header"><h4>กำหนดรอบการติดตามด้วยตนเอง</h4></div><form id="add-schedule-form" class="form-grid" style="align-items: flex-end; max-width: 500px; margin-bottom:1.5rem;"><div><label for="schedule-interval">ติดตามทุก</label><select id="schedule-interval"><option value="3">3 เดือน</option><option value="6">6 เดือน</option></select></div><button type="submit" class="btn btn-secondary"><i class="fa-solid fa-plus"></i>เพิ่มรอบติดตาม</button></form><div class="table-wrapper"><table class="main-table"><thead><tr><th>รอบการติดตาม</th><th>วันที่สร้าง</th><th style="width:100px;"></th></tr></thead><tbody id="schedule-table-body"></tbody></table></div></div></div></div>
+                        </div>
+
+                        <!-- Modals -->
+                        <div id="output-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3 id="output-modal-title"></h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><form id="output-form" class="modal-body"><div><label for="output-form-type">ประเภทผลผลิต</label><select id="output-form-type" required></select></div><div style="margin-top: 1rem;"><label for="output-name">ชื่อผลผลิต</label><input type="text" id="output-name" required></div><div style="margin-top: 1rem;"><label for="output-description">รายละเอียด</label><textarea id="output-description" rows="3"></textarea></div><div style="margin-top: 1rem;"><label for="output-file">ไฟล์แนบ (ถ้ามี)</label><input type="file" id="output-file"></div><div class="button-group"><button data-action="close-modal" type="button" class="btn btn-secondary">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึก</button></div></form></div></div>
+                        <div id="delete-confirm-modal" class="modal-backdrop"><div class="modal-content confirm-modal-content" style="max-width: 400px; text-align: center;"><div class="modal-body"><i class="fa-solid fa-triangle-exclamation" style="font-size: 2.5rem; color: #f59e0b;"></i><h3 style="margin: 1rem 0 0.5rem 0;">ยืนยันการดำเนินการ</h3><p id="delete-confirm-text"></p><div class="button-group" style="justify-content: center;"><button data-action="close-modal" class="btn btn-secondary">ยกเลิก</button><button id="confirm-delete-btn" class="btn btn-danger">ยืนยัน</button></div></div></div></div>
+                        <div id="progress-report-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3 id="report-modal-title">รายงานความก้าวหน้า</h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><form class="modal-body"><input type="hidden" id="report-activity-index"><div><label for="report-progress-percent">ความคืบหน้า (%)</label><input type="number" id="report-progress-percent" min="0" max="100"></div><div style="margin-top: 1rem;"><label for="report-details">ผลการดำเนินงาน</label><textarea id="report-details" rows="4"></textarea></div><div style="margin-top: 1rem;"><label for="report-file">แนบไฟล์หลักฐาน</label><input type="file" id="report-file"></div><div class="button-group"><button data-action="close-modal" type="button" class="btn btn-secondary">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึกรายงาน</button></div></form></div></div>
+                        <div id="progress-evaluate-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3 id="evaluate-modal-title">ประเมินความก้าวหน้า</h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><form class="modal-body"><input type="hidden" id="evaluate-activity-index"><div style="margin-top: 1rem;"><label for="evaluate-details">ข้อเสนอแนะ / ผลการประเมิน</label><textarea id="evaluate-details" rows="4"></textarea></div><div style="margin-top: 1rem;"><label for="evaluate-file">แนบไฟล์ (ถ้ามี)</label><input type="file" id="evaluate-file"></div><div class="button-group"><button data-action="close-modal" type="button" class="btn btn-secondary">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึกผลประเมิน</button></div></form></div></div>
+                        <div id="custom-indicator-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3 id="custom-indicator-modal-title"></h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><form id="custom-indicator-form" class="modal-body"><div><label for="indicator-name">ชื่อตัวชี้วัด</label><input type="text" id="indicator-name" required></div><div style="margin-top: 1rem;"><label for="indicator-criteria">คำอธิบาย / เกณฑ์การประเมิน</label><textarea id="indicator-criteria" rows="3"></textarea></div><div class="button-group"><button data-action="close-modal" type="button" class="btn btn-secondary">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึก</button></div></form></div></div>
+                        <div id="toast-notification" class="toast"><i id="toast-icon" class="toast-icon"></i><span id="toast-message"></span></div>
+                    </div>
+                `;
+                this.container.html(html);
+                this.init();
+            }
+
+            init() {
+                this.elements = {
+                    listView: this.container.find('#project-list-view'), detailsView: this.container.find('#project-management-view'),
+                    projectListBody: this.container.find('#project-list-table-body'), projectSearchInput: this.container.find('#project-search-input'),
+                    projectYearFilter: this.container.find('#project-year-filter'), projectPagination: this.container.find('#project-list-pagination-container'),
+                    breadcrumb: this.container.find('#breadcrumb-container'), projectTitleHeader: this.container.find('#project-title-header'),
+                    projectDetailsContainer: this.container.find('#project-details-container'), tabNav: this.container.find('#main-tabs-nav'),
+                    tabContents: this.container.find('.tab-content'), outputListBody: this.container.find('#output-list-table-body'), 
+                    outputModal: this.container.find('#output-modal'), outputForm: this.container.find('#output-form'), 
+                    assignForm: this.container.find('#assign-form'), evaluatorSearchInput: this.container.find('#evaluator-search'), 
+                    evaluatorSearchResults: this.container.find('#evaluator-search-results'),
+                    scopeSelectBtn: this.container.find('#scope-select-btn'), scopeSelectText: this.container.find('#scope-select-text'), 
+                    scopeSelectDropdown: this.container.find('#scope-select-dropdown'), assignedListBody: this.container.find('#assigned-list-table-body'),
+                    subTabs: this.container.find('.sub-tab-link'), subTabContents: this.container.find('.sub-tab-content'),
+                    activityForm: this.container.find('#activity-form'), taskTableBody: this.container.find('#task-table-body'),
+                    ganttContainer: this.container.find('#gantt-container'), reportModal: this.container.find('#progress-report-modal'),
+                    reportModalTitle: this.container.find('#report-modal-title'), evaluateModal: this.container.find('#progress-evaluate-modal'),
+                    evaluateModalTitle: this.container.find('#evaluate-modal-title'),
+                    scheduleTableBody: this.container.find('#schedule-table-body'),
+                    addScheduleForm: this.container.find('#add-schedule-form'),
+                    proposalIndicatorList: this.container.find('#proposal-indicator-list'), planIndicatorList: this.container.find('#plan-indicator-list'),
+                    outputTypeSelect: this.container.find('#output-type-select'), dimensionList: this.container.find('.dimension-list'),
+                    indicatorSelectionBody: this.container.find('#indicator-selection-body'),
+                    selectedIndicatorsList: this.container.find('#selected-indicators-list'),
+                    customIndicatorModal: this.container.find('#custom-indicator-modal'), customIndicatorForm: this.container.find('#custom-indicator-form'),
+                    customIndicatorModalTitle: this.container.find('#custom-indicator-modal-title'),
+                    deleteConfirmModal: this.container.find('#delete-confirm-modal'), toast: this.container.find('#toast-notification'),
+                };
+                this._loadInitialData(); 
+                this._renderAll(); 
+                this._setupEventListeners();
+            }
+            
+            _loadInitialData() {
+                const leaders = ['รศ.ดร.สมชาย ใจดี', 'ศ.ดร.สมศรี มีสุข', 'ผศ.ดร.มานะ อดทน'];
+                const projectNames = [
+                    'โครงการพัฒนาระบบ AI ตรวจจับความผิดปกติทางการเงิน', 'โครงการวิจัยแบคทีเรียดื้อยาในฟาร์มเลี้ยงสัตว์', 'โครงการศึกษาผลกระทบของ Microplastic ในห่วงโซ่อาหาร',
+                    'โครงการสร้างแพลตฟอร์ม Digital Twin สำหรับโรงงานอัจฉริยะ', 'โครงการพัฒนาวัสดุ Graphene สำหรับแบตเตอรี่รุ่นใหม่'
+                ];
+                this.state.evaluators = [
+                    { id: 10, name: 'นายประเมิน เก่งมาก', email: 'pramern.k@expert.com' }, 
+                    { id: 11, name: 'นางสาวประภา ชำนาญกิจ', email: 'prapa.c@expert.com' }, 
+                    { id: 12, name: 'ดร.วิชัย เชี่ยวชาญ', email: 'vichai.c@expert.com' }
+                ];
+                this.state.projects = Array.from({ length: 25 }, (_, i) => {
+                    const projectHasPlan = Math.random() > 0.3;
+                    const projectOutputs = Array.from({length: Math.floor(Math.random() * 2)+1}, (v, k) => ({ id: (i+1)*100 + k, name: `ผลผลิต ${k+1}: Prototype`, type: ['ระบบ', 'อัลกอริธึม', 'ฐานข้อมูล', 'ชุดข้อมูล'][k%4], description: 'รายละเอียดของผลผลิตชิ้นนี้', file: `file_${(i+1)*100+k}.pdf`}));
+                    return { 
+                        id: i + 1, name: projectNames[i % projectNames.length] + ` (ปี ${2024 + (i % 3)})`, 
+                        leader: leaders[i % leaders.length], year: 2024 + (i % 3), budget: 500000 + (Math.floor(Math.random() * 10) * 50000), 
+                        outputs: projectOutputs, 
+                        assignedEvaluators: Math.random() > 0.5 ? [{ id: 100+i, evaluatorId: this.state.evaluators[i%3].id, type: i%2==0 ? 'ผู้เชี่ยวชาญ' : 'ผู้ทรงคุณวุฒิ', outputTypes: ['ระบบ'], status: 'Evaluated' }] : [],
+                        activities: projectHasPlan ? [
+                            { id: (i+1)*1000+1, name: 'ขั้นตอนที่ 1: วางแผนและออกแบบ', start: `2025-01-15`, end: `2025-03-31`, progress: 100, status: 'Evaluated' },
+                            { id: (i+1)*1000+2, name: 'ขั้นตอนที่ 2: พัฒนาและทดสอบเบื้องต้น', start: `2025-04-01`, end: `2025-07-20`, progress: 65, status: 'Submitted' },
+                            { id: (i+1)*1000+3, name: 'ขั้นตอนที่ 3: ทดสอบระบบจริงและเก็บข้อมูล', start: `2025-07-21`, end: `2025-09-30`, progress: 20, status: 'Pending' },
+                            { id: (i+1)*1000+4, name: 'ขั้นตอนที่ 4: สรุปผลและจัดทำรายงาน', start: `2025-10-01`, end: `2025-11-15`, progress: 0, status: 'Pending' },
+                        ] : [],
+                        indicators: {
+                            proposal: [{ id: Date.now(), name: 'ระบบทำงานได้ตาม Function Requirement', criteria: 'ผ่าน Test Case ทั้งหมด 100%' }],
+                            plan: [{ id: Date.now()+1, name: 'เกิดการนำผลงานวิจัยไปใช้ประโยชน์', criteria: 'มีการเซ็นสัญญา MOU' }],
+                            central: [ 
+                                {id: 1, name: "Response Time", dimension: "Performance"}, {id: 2, name: "Throughput", dimension: "Performance"},
+                                {id: 3, name: "User Friendly", dimension: "Usability"}
+                            ]
+                        },
+                        schedules: i % 3 === 0 ? [{ id: Date.now() + i, interval: (i % 2 === 0 ? 3 : 6), createdDate: new Date().toISOString() }] : []
+                    }
+                });
+                this.state.filteredProjects = [...this.state.projects];
+                this.state.outputTypes = ['ระบบ', 'อัลกอริธึม', 'ฐานข้อมูล', 'ชุดข้อมูล', 'บทความวิชาการ'];
+            }
+            
+            _renderAll() {
+                if (this.state.currentView === 'list') {
+                    this.elements.listView.removeClass('hidden'); 
+                    this.elements.detailsView.addClass('hidden');
+                    this._applyProjectFilters(); this._renderProjectList(); 
+                    this._renderProjectPagination(); this._renderYearFilter();
+                } else {
+                    this.elements.listView.addClass('hidden'); 
+                    this.elements.detailsView.removeClass('hidden');
+                    this._renderDetailsView();
+                }
+            }
+
+            _renderDetailsView() {
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if (!project) return;
+                this.state.activities = project.activities ? [...project.activities] : [];
+                this.elements.breadcrumb.html(`<a href="#" class="breadcrumb-link" data-action="go-back"><i class="fa-solid fa-arrow-left" style="margin-right: 8px;"></i>จัดการโครงการ</a><span class="breadcrumb-separator">/</span><span class="breadcrumb-current">${project.name}</span>`);
+                this.elements.projectTitleHeader.text(project.name);
+                this.elements.projectDetailsContainer.html(`<div class="details-grid"><div class="details-item"><span class="label-cell">หัวหน้าโครงการ</span><span>${project.leader}</span></div><div class="details-item"><span class="label-cell">ปีงบประมาณ</span><span>${project.year}</span></div><div class="details-item"><span class="label-cell">งบประมาณ</span><span>${new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' }).format(project.budget)}</span></div></div>`);
+                this._renderTabs();
+            }
+
+            _renderTabs(){
+                const tabs = [ 
+                    { id: 'outputs', label: 'ข้อมูลผลผลิต' }, 
+                    { id: 'evaluators', label: 'ผู้ประเมิน' }, 
+                    { id: 'indicators', label: 'ตัวชี้วัด' },
+                    { id: 'plan', label: 'แผนการดำเนินงาน' } 
+                ];
+                this.elements.tabNav.html(tabs.map(t => `<button data-action="switch-tab" data-tab="${t.id}" class="tab-link ${this.state.activeTab === t.id ? 'active' : ''}">${t.label}</button>`).join(''));
+                
+                this.elements.tabContents.addClass('hidden');
+                this.container.find(`#${this.state.activeTab}-tab-content`).removeClass('hidden');
+                
+                switch(this.state.activeTab) {
+                    case 'outputs': this._renderOutputsTab(); break;
+                    case 'evaluators': this._renderEvaluatorsTab(); break;
+                    case 'indicators': this._renderIndicatorsTab(); break;
+                    case 'plan': this._renderPlanTab(); break;
+                }
+            }
+            
+            _renderOutputsTab() { 
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if(!project || !project.outputs || project.outputs.length === 0) {
+                    this.elements.outputListBody.html(`<tr><td colspan="4" class="placeholder-text">ยังไม่มีผลผลิตในโครงการนี้</td></tr>`);
+                    return;
+                }
+                this.elements.outputListBody.html(project.outputs.map(o => `
+                    <tr>
+                        <td><div class="item-name">${o.name}</div><div class="item-subtext">${o.description || ''}</div></td>
+                        <td>${o.type}</td>
+                        <td>${o.file ? `<a href="#" class="breadcrumb-link"><i class="fa-solid fa-link"></i> ${o.file}</a>` : '-'}</td>
+                        <td class="action-buttons">
+                            <button class="action-btn" data-action="edit-output" data-id="${o.id}" title="แก้ไข"><i class="fa-solid fa-pencil"></i></button>
+                            <button class="action-btn" data-action="delete-output" data-id="${o.id}" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join(''));
+            }
+
+            _renderEvaluatorsTab() { 
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                const allOutputTypes = project.outputs ? [...new Set(project.outputs.map(o => o.type))] : [];
+                this.elements.scopeSelectDropdown.html(allOutputTypes.map(type => `<label class="multi-select-option"><input type="checkbox" value="${type}"> ${type}</label>`).join(''));
+                if(!project || !project.assignedEvaluators || project.assignedEvaluators.length === 0) {
+                    this.elements.assignedListBody.html(`<tr><td colspan="5" class="placeholder-text">ยังไม่มีผู้ประเมินที่ได้รับมอบหมาย</td></tr>`);
+                    return;
+                }
+                this.elements.assignedListBody.html(project.assignedEvaluators.map(ae => {
+                    const evaluator = this.state.evaluators.find(e => e.id === ae.evaluatorId);
+                    const statusClass = `status-${ae.status.toLowerCase().replace(' ', '-')}`;
+                    return `
+                        <tr>
+                            <td><div class="item-name">${evaluator.name}</div><div class="item-subtext">${evaluator.email}</div></td>
+                            <td>${ae.type}</td>
+                            <td>${ae.outputTypes.join(', ')}</td>
+                            <td><span class="status-badge ${statusClass}">${ae.status}</span></td>
+                            <td class="action-buttons"><button class="action-btn" data-action="delete-evaluator" data-id="${ae.id}" title="ยกเลิก"><i class="fa-solid fa-user-minus"></i></button></td>
+                        </tr>
+                    `;
+                }).join(''));
+            }
+
+            _renderIndicatorsTab() {
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if (!project) return;
+                
+                if (!project.indicators) {
+                    project.indicators = { proposal: [], plan: [], central: [] };
+                }
+                this.state.selectedIndicators = project.indicators;
+                this._renderCustomIndicatorTable('proposal', this.state.selectedIndicators.proposal);
+                this._renderCustomIndicatorTable('plan', this.state.selectedIndicators.plan);
+                const outputTypes = project.outputs ? [...new Set(project.outputs.map(o => o.type))] : Object.keys(this.centralIndicators);
+                this.elements.outputTypeSelect.html(outputTypes.map(type => `<option value="${type}">${type}</option>`).join(''));
+                this._renderDimensionList();
+                this._renderSelectedCentralIndicators();
+
+                const indicatorsContent = this.container.find('#indicators-tab-content');
+                indicatorsContent.find('.sub-tab-link').removeClass('active');
+                indicatorsContent.find('.sub-tab-content').removeClass('active');
+                indicatorsContent.find(`[data-tab="${this.state.activeIndicatorSubTab}"]`).addClass('active');
+                indicatorsContent.find(`#${this.state.activeIndicatorSubTab}`).addClass('active');
+            }
+
+            _renderPlanTab() { 
+                this._resetActivityForm();
+                this._renderTaskTable();
+                this._renderGanttChart();
+                this._renderPeriodicSchedules();
+                const planContent = this.container.find('#plan-tab-content');
+                planContent.find('.sub-tab-link').removeClass('active');
+                planContent.find('.sub-tab-content').removeClass('active');
+                planContent.find(`[data-tab="${this.state.activePlanSubTab}"]`).addClass('active');
+                planContent.find(`#${this.state.activePlanSubTab}-content`).addClass('active');
+            }
+
+            _renderCustomIndicatorTable(type, indicators) {
+                const listElement = (type === 'proposal') ? this.elements.proposalIndicatorList : this.elements.planIndicatorList;
+                if (!indicators || indicators.length === 0) {
+                    listElement.html(`<tr><td colspan="3" class="placeholder-text">ยังไม่มีตัวชี้วัด</td></tr>`);
+                    return;
+                }
+                listElement.html(indicators.map(ind => `
+                    <tr data-id="${ind.id}">
+                        <td>${ind.name}</td>
+                        <td>${ind.criteria || '-'}</td>
+                        <td style="text-align: right;">
+                            <button class="action-btn" data-action="edit-custom-indicator" data-type="${type}" data-id="${ind.id}" title="แก้ไข"><i class="fa-solid fa-pencil"></i></button>
+                            <button class="action-btn" data-action="delete-custom-indicator" data-type="${type}" data-id="${ind.id}" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join(''));
+            }
+
+            _renderDimensionList() {
+                const outputType = this.elements.outputTypeSelect.val();
+                const dimensions = this.centralIndicators[outputType] ? Object.keys(this.centralIndicators[outputType]) : [];
+                this.elements.dimensionList.html(dimensions.map((dim, index) => `
+                    <label for="dim-${dim}"><input type="radio" name="dimension" value="${dim}" id="dim-${dim}" ${index === 0 ? 'checked' : ''}> <span>${dim}</span></label>
+                `).join(''));
+                this._renderIndicatorSelection();
+            }
+            
+            _renderIndicatorSelection() {
+                const outputType = this.elements.outputTypeSelect.val();
+                const dimension = this.container.find('input[name="dimension"]:checked').val();
+                const indicators = (this.centralIndicators[outputType] && this.centralIndicators[outputType][dimension]) ? this.centralIndicators[outputType][dimension] : [];
+                
+                const tableBody = this.elements.indicatorSelectionBody;
+                if (indicators.length === 0) {
+                     tableBody.html('<tr><td colspan="2" class="placeholder-text">ไม่มีตัวชี้วัดในมิตินี้</td></tr>');
+                     return;
+                }
+                tableBody.html(indicators.map(ind => `
+                    <tr>
+                        <td style="text-align: center;"><input type="checkbox" class="indicator-checkbox" data-id="${ind.id}" data-name="${ind.name}"></td>
+                        <td>${ind.name}</td>
+                    </tr>`).join(''));
+            }
+
+            _renderSelectedCentralIndicators() {
+                const list = this.elements.selectedIndicatorsList;
+                const indicators = this.state.selectedIndicators.central;
+                if (!indicators || indicators.length === 0) {
+                    list.html(`<tr><td colspan="2" class="placeholder-text">ยังไม่มีตัวชี้วัดที่เลือก</td></tr>`);
+                    return;
+                }
+
+                const groupedIndicators = indicators.reduce((acc, indicator) => {
+                    (acc[indicator.dimension] = acc[indicator.dimension] || []).push(indicator);
+                    return acc;
+                }, {});
+
+                let html = '';
+                for (const dimension in groupedIndicators) {
+                    html += `
+                        <tr class="group-header" style="background-color: #f9fafb;">
+                            <td colspan="2" style="font-weight: 600; color: var(--color-text-muted); padding: 0.75rem 1.5rem;">${dimension}</td>
+                        </tr>
+                    `;
+                    html += groupedIndicators[dimension].map(ind => `
+                        <tr data-id="${ind.id}">
+                            <td style="padding-left: 2.5rem;">${ind.name}</td>
+                            <td style="text-align: right;">
+                                <button class="action-btn" data-action="remove-central-indicator" data-id="${ind.id}" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+                list.html(html);
+            }
+
+            _renderTaskTable() {
+                const tableHtml = this.state.activities.map((activity, index) => {
+                    let statusText = 'รอรายงาน';
+                    let statusClass = 'status-pending';
+                    let evaluateDisabled = true;
+
+                    if (activity.status === 'Submitted') {
+                        statusText = 'รอประเมิน';
+                        statusClass = 'status-invited'; 
+                        evaluateDisabled = false;
+                    } else if (activity.status === 'Evaluated') {
+                        statusText = 'ประเมินแล้ว';
+                        statusClass = 'status-evaluated';
+                        evaluateDisabled = false;
+                    } else if (activity.status === 'Completed') {
+                        statusText = 'เสร็จสิ้น';
+                        statusClass = 'status-completed';
+                        evaluateDisabled = true; 
+                    }
+
+                    return `
+                    <tr data-id="${activity.id}">
+                        <td>${activity.name}</td>
+                        <td>${activity.start}</td>
+                        <td>${activity.end}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td><div class="progress-bar-container"><div class="progress-bar" style="width: ${activity.progress}%">${activity.progress}%</div></div></td>
+                        <td class="action-buttons">
+                            <button class="action-btn" data-action="report-progress" data-index="${index}" title="รายงานความก้าวหน้า"><i class="fa-solid fa-file-alt"></i></button>
+                            <button class="action-btn" data-action="evaluate-progress" data-index="${index}" title="ประเมินผล" ${evaluateDisabled ? 'disabled' : ''}><i class="fa-solid fa-check-to-slot"></i></button>
+                            <button class="action-btn" data-action="edit-activity" data-id="${activity.id}" title="แก้ไข"><i class="fa-solid fa-pencil"></i></button>
+                            <button class="action-btn" data-action="delete-activity" data-id="${activity.id}" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                this.elements.taskTableBody.html(tableHtml || `<tr><td colspan="6" class="placeholder-text">ยังไม่มีกิจกรรมในแผนงาน</td></tr>`);
+            }
+
+            _renderGanttChart() {
+                const activities = this.state.activities;
+                if(activities.length === 0) {
+                    this.elements.ganttContainer.html('<div class="placeholder-text" style="min-height: 100px;"><i class="fa-solid fa-chart-bar"></i><p>ไม่มีข้อมูลสำหรับแสดง Gantt Chart</p></div>');
+                    return;
+                };
+                const projectStart = new Date(activities.reduce((min, a) => new Date(a.start) < new Date(min) ? a.start : min, activities[0].start));
+                const projectEnd = new Date(activities.reduce((max, a) => new Date(a.end) > new Date(max) ? a.end : max, activities[0].end));
+                projectStart.setDate(projectStart.getDate() - 7);
+                projectEnd.setDate(projectEnd.getDate() + 7);
+                const totalDuration = (projectEnd - projectStart) / (1000 * 60 * 60 * 24);
+                const rowsHtml = activities.map((activity, index) => {
+                    const start = new Date(activity.start);
+                    const end = new Date(activity.end);
+                    const left = ((start - projectStart) / (1000 * 60 * 60 * 24) / totalDuration) * 100;
+                    const width = Math.max(((end - start) / (1000 * 60 * 60 * 24) / totalDuration) * 100, 0.5);
+                    return `
+                        <div class="gantt-row">
+                            <div class="gantt-activity-name" title="${activity.name}" style="grid-row: ${index + 2};">${activity.name}</div>
+                            <div class="gantt-bar-wrapper" style="grid-row: ${index + 2};">
+                                <div class="gantt-bar" style="left: ${left}%; width: ${width}%;" title="${activity.name} (${activity.progress}%)">
+                                    <div class="gantt-bar-progress" style="width: ${activity.progress}%;">${activity.name}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                this.elements.ganttContainer.html(`
+                    <div class="gantt-grid" style="grid-template-columns: 250px 1fr;">
+                        <div class="gantt-header"><div>กิจกรรม</div><div>ไทม์ไลน์</div></div>
+                        ${rowsHtml}
+                    </div>`);
+            }
+
+            _renderPeriodicSchedules() {
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                const schedules = project?.schedules || [];
+                const tableBody = this.elements.scheduleTableBody;
+
+                if (schedules.length === 0) {
+                    tableBody.html(`<tr><td colspan="3" class="placeholder-text">ยังไม่มีการกำหนดรอบติดตาม<br><small>กรุณาใช้ฟอร์มด้านบนเพื่อสร้างรอบการติดตามใหม่</small></td></tr>`);
+                    return;
+                }
+
+                tableBody.html(schedules.map(s => `
+                    <tr data-id="${s.id}">
+                        <td>ติดตามทุก ${s.interval} เดือน</td>
+                        <td>${new Date(s.createdDate).toLocaleDateString('th-TH')}</td>
+                        <td class="action-buttons">
+                            <button class="action-btn" data-action="delete-schedule" data-id="${s.id}" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join(''));
+            }
+            
+            _renderProjectList() {
+                const start = (this.state.currentPage - 1) * this.state.itemsPerPage; const end = start + this.state.itemsPerPage;
+                const paginatedProjects = this.state.filteredProjects.slice(start, end);
+                if(paginatedProjects.length === 0){ this.elements.projectListBody.html(`<tr><td colspan="5" class="placeholder-text">ไม่พบข้อมูลโครงการ</td></tr>`); return; }
+                this.elements.projectListBody.html(paginatedProjects.map(p => `
+                    <tr>
+                        <td><div class="item-name">${p.name}</div><div class="item-subtext">${p.leader}</div></td><td>${p.leader}</td><td>${p.year}</td><td>${p.assignedEvaluators.length > 0 ? `<span class="status-badge status-accepted">${p.assignedEvaluators.length} คน</span>` : '<span class="status-badge status-pending">ยังไม่กำหนด</span>'}</td>
+                        <td style="text-align: right;"><button class="btn btn-primary btn-sm" data-action="manage-project" data-id="${p.id}"><i class="fa-solid fa-folder-open"></i> จัดการโครงการ</button></td>
+                    </tr>`).join(''));
+            }
+
+            _renderProjectPagination() {
+                const totalItems = this.state.filteredProjects.length;
+                if (totalItems <= this.state.itemsPerPage) { this.elements.projectPagination.html(''); return; }
+                const totalPages = Math.ceil(totalItems / this.state.itemsPerPage);
+                this.elements.projectPagination.html(`<div class="pagination-info">แสดง ${((this.state.currentPage - 1) * this.state.itemsPerPage) + 1} - ${Math.min(this.state.currentPage * this.state.itemsPerPage, totalItems)} จาก ${totalItems}</div><div class="pagination-nav"><button class="page-link" data-page-action="prev" ${this.state.currentPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>${Array.from({length: totalPages}, (_,i) => `<button class="page-link ${i+1 === this.state.currentPage ? 'active' : ''}" data-page="${i+1}">${i+1}</button>`).join('')}<button class="page-link" data-page-action="next" ${this.state.currentPage === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button></div>`);
+            }
+
+            _renderYearFilter() {
+                const years = [...new Set(this.state.projects.map(p => p.year))].sort((a, b) => b - a);
+                const currentVal = this.elements.projectYearFilter.val();
+                this.elements.projectYearFilter.html('<option value="">ทุกปีงบประมาณ</option>' + years.map(y => `<option value="${y}" ${currentVal == y ? 'selected' : ''}>${y}</option>`).join(''));
+            }
+
+            _applyProjectFilters() {
+                const searchTerm = this.elements.projectSearchInput.val().toLowerCase();
+                const yearTerm = this.elements.projectYearFilter.val();
+                this.state.filteredProjects = this.state.projects.filter(p => (p.name.toLowerCase().includes(searchTerm) || p.leader.toLowerCase().includes(searchTerm)) && (yearTerm ? p.year == yearTerm : true));
+                this.state.currentPage = 1;
+            }
+    
+            _updateScopeSelectText() { 
+                const checked = this.elements.scopeSelectDropdown.find('input:checked');
+                if (checked.length === 0) {
+                    this.elements.scopeSelectText.text('-- เลือกประเภทผลผลิต --').addClass('placeholder');
+                } else {
+                    this.elements.scopeSelectText.text(`${checked.length} รายการที่เลือก`).removeClass('placeholder');
+                }
+            }
+
+            _showModal(modal) { modal.addClass('show'); }
+            _hideModal(modal) { modal.removeClass('show'); }
+            _showToast(message, type = 'success') {
+                this.elements.toast.removeClass('success error').addClass(type);
+                this.elements.toast.find('#toast-icon').attr('class', `toast-icon fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-times-circle'}`);
+                this.elements.toast.find('#toast-message').text(message);
+                this.elements.toast.addClass('show');
+                setTimeout(() => this.elements.toast.removeClass('show'), 4000);
+            }
+            
+            _setupEventListeners() {
+                this.container.off(); 
+                this.container.on('click', '[data-action]', (e) => {
+                    e.preventDefault();
+                    const actionBtn = $(e.currentTarget);
+                    const action = actionBtn.data('action');
+                    const id = parseInt(actionBtn.data('id'), 10);
+                    const type = actionBtn.data('type');
+                    const index = parseInt(actionBtn.data('index'), 10);
+                    switch(action) {
+                        case 'manage-project': this._switchView('details', id); break;
+                        case 'go-back': this._switchView('list'); break;
+                        case 'switch-tab': this._handleSwitchTab(actionBtn.data('tab')); break;
+                        case 'add-output': this._openOutputModal(); break;
+                        case 'edit-output': this._openOutputModal(id); break;
+                        case 'delete-output': this._confirmDelete('output', id); break;
+                        case 'delete-evaluator': this._confirmDelete('evaluator', id); break;
+                        case 'select-evaluator': this._selectEvaluator(id); break;
+                        case 'close-modal': this._hideModal(actionBtn.closest('.modal-backdrop')); break;
+                        case 'report-progress': this._openReportModal(index); break;
+                        case 'evaluate-progress': this._openEvaluateModal(index); break;
+                        case 'add-custom-indicator': this._openCustomIndicatorModal(type); break;
+                        case 'edit-custom-indicator': this._openCustomIndicatorModal(type, id); break;
+                        case 'delete-custom-indicator': this._confirmDelete(`indicator-${type}`, id); break;
+                        case 'remove-central-indicator': this._handleRemoveCentralIndicator(id); break;
+                        case 'add-central-indicators': this._handleAddCentralIndicators(); break;
+                        case 'delete-schedule': this._confirmDelete('schedule', id); break;
+                        case 'edit-activity': this._openActivityFormForEdit(id); break;
+                        case 'delete-activity': this._confirmDelete('activity', id); break;
+                        case 'cancel-edit-activity': this._resetActivityForm(); break;
+                    }
+                });
+                this.elements.addScheduleForm.on('submit', (e) => this._handleAddSchedule(e));
+                this.elements.outputForm.on('submit', (e) => this._handleSaveOutput(e));
+                this.elements.assignForm.on('submit', (e) => this._handleAssignEvaluator(e));
+                this.elements.activityForm.on('submit', (e) => this._handleSaveActivity(e));
+                this.container.on('submit', '#progress-report-modal form', (e) => this._handleSaveReport(e));
+                this.container.on('submit', '#progress-evaluate-modal form', (e) => this._handleSaveEvaluation(e));
+                this.elements.customIndicatorForm.on('submit', (e) => this._handleSaveCustomIndicator(e));
+
+                this.elements.projectSearchInput.on('input', () => { this._applyProjectFilters(); this._renderProjectList(); this._renderProjectPagination(); });
+                this.elements.projectYearFilter.on('change', () => { this._applyProjectFilters(); this._renderProjectList(); this._renderProjectPagination(); });
+                this.elements.projectPagination.on('click', '.page-link', (e) => this._handlePagination(e));
+                
+                this.container.on('click', '.sub-tab-link', (e) => this._handleSwitchSubTab(e));
+
+                this.elements.evaluatorSearchInput.on('input', (e) => this._handleEvaluatorSearch(e));
+                this.elements.scopeSelectBtn.on('click', () => this.elements.scopeSelectDropdown.toggleClass('show'));
+                this.elements.scopeSelectDropdown.on('change', 'input', () => this._updateScopeSelectText());
+                
+                this.elements.outputTypeSelect.on('change', () => this._renderDimensionList());
+                this.container.on('change', 'input[name="dimension"]', () => this._renderIndicatorSelection());
+                
+                this.container.on('change', '#select-all-indicators', (e) => this._handleSelectAllCentralIndicators(e));
+
+
+                $(document).on('click.projManagement', (e) => {
+                     if (!$(e.target).closest('.autocomplete-wrapper').length) { this.elements.evaluatorSearchResults.addClass('hidden'); }
+                     if (!$(e.target).closest('.multi-select-container').length) { this.elements.scopeSelectDropdown.removeClass('show'); }
+                });
+                this.container.find('#confirm-delete-btn').on('click', () => this._handleDelete());
+            }
+            
+            _handleAddCentralIndicators() {
+                const dimension = this.container.find('input[name="dimension"]:checked').val();
+                this.elements.indicatorSelectionBody.find('.indicator-checkbox:checked').each((_, el) => {
+                    const checkbox = $(el);
+                    const id = parseInt(checkbox.data('id'), 10);
+                    const name = checkbox.data('name');
+
+                    if (!this.state.selectedIndicators.central.some(ind => ind.id === id)) {
+                        this.state.selectedIndicators.central.push({ id, name, dimension });
+                    }
+                });
+                this._renderSelectedCentralIndicators();
+                this._showToast('เพิ่มตัวชี้วัดเรียบร้อยแล้ว');
+            }
+            
+            _handleSelectAllCentralIndicators(e){
+                const isChecked = $(e.currentTarget).is(':checked');
+                this.elements.indicatorSelectionBody.find('.indicator-checkbox').prop('checked', isChecked);
+            }
+
+            _handleSwitchTab(tabId) {
+                this.state.activeTab = tabId;
+                this._renderTabs();
+            }
+
+            _handleSwitchSubTab(e) {
+                const tabId = $(e.currentTarget).data('tab');
+                const parent = $(e.currentTarget).closest('.tab-content, .panel');
+                
+                if (parent.closest('#indicators-tab-content').length > 0){
+                    this.state.activeIndicatorSubTab = tabId;
+                } else if (parent.closest('#plan-tab-content').length > 0){
+                    this.state.activePlanSubTab = tabId;
+                }
+                
+                parent.find('.sub-tab-link').removeClass('active');
+                parent.find('.sub-tab-content').removeClass('active');
+                $(e.currentTarget).addClass('active');
+                parent.find(`#${tabId}`).addClass('active');
+                if(this.state.activePlanSubTab === 'by-period') {
+                   parent.find(`#${tabId}-content`).addClass('active');
+                }
+            }
+
+            _handleRemoveCentralIndicator(id) {
+                this.state.selectedIndicators.central = this.state.selectedIndicators.central.filter(ind => ind.id !== id);
+                this._renderSelectedCentralIndicators();
+            }
+
+            _openCustomIndicatorModal(type, id = null) {
+                this.state.editingCustomIndicator = { type, id };
+                this.elements.customIndicatorForm[0].reset();
+                const title = (id ? 'แก้ไข' : 'เพิ่ม') + (type === 'proposal' ? 'ตัวชี้วัดตามข้อเสนอ' : 'ตัวชี้วัดจากแผนงาน');
+                this.elements.customIndicatorModalTitle.text(title);
+
+                if (id) {
+                    const indicator = this.state.selectedIndicators[type].find(ind => ind.id === id);
+                    this.elements.customIndicatorForm.find('#indicator-name').val(indicator.name);
+                    this.elements.customIndicatorForm.find('#indicator-criteria').val(indicator.criteria);
+                }
+                this._showModal(this.elements.customIndicatorModal);
+            }
+
+            _handleSaveCustomIndicator(e) {
+                e.preventDefault();
+                const { type, id } = this.state.editingCustomIndicator;
+                const name = this.elements.customIndicatorForm.find('#indicator-name').val();
+                const criteria = this.elements.customIndicatorForm.find('#indicator-criteria').val();
+
+                if (id) {
+                    const index = this.state.selectedIndicators[type].findIndex(ind => ind.id === id);
+                    this.state.selectedIndicators[type][index] = { id, name, criteria };
+                } else {
+                    this.state.selectedIndicators[type].push({ id: Date.now(), name, criteria });
+                }
+
+                this._renderCustomIndicatorTable(type, this.state.selectedIndicators[type]);
+                this._hideModal(this.elements.customIndicatorModal);
+                this._showToast('บันทึกตัวชี้วัดเรียบร้อยแล้ว');
+            }
+
+            _switchView(view, id = null){
+                this.state.currentView = view;
+                this.state.selectedProjectId = id;
+                if(view === 'details') {
+                    this.state.activeTab = 'outputs';
+                    this.state.activeIndicatorSubTab = 'proposal-indicators';
+                    this.state.activePlanSubTab = 'by-gantt';
+                }
+                this._renderAll();
+            }
+            
+            _openReportModal(index) {
+                const activity = this.state.activities[index];
+                this.elements.reportModalTitle.text(`รายงานความก้าวหน้า: ${activity.name}`);
+                this.elements.reportModal.find('#report-activity-index').val(index);
+                this.elements.reportModal.find('#report-progress-percent').val(activity.progress);
+                this.elements.reportModal.find('#report-details').val(''); 
+                this.elements.reportModal.find('#report-file').val(''); 
+                this._showModal(this.elements.reportModal);
+            }
+
+            _openEvaluateModal(index) {
+                const activity = this.state.activities[index];
+                this.elements.evaluateModalTitle.text(`ประเมินความก้าวหน้า: ${activity.name}`);
+                this.elements.evaluateModal.find('#evaluate-activity-index').val(index);
+                this.elements.evaluateModal.find('form')[0].reset();
+                this._showModal(this.elements.evaluateModal);
+            }
+
+            _openActivityFormForEdit(id) {
+                const activity = this.state.activities.find(a => a.id === id);
+                if (!activity) return;
+
+                this.state.editingPlanTaskId = id;
+                this.elements.activityForm.find('#activity-name').val(activity.name);
+                this.elements.activityForm.find('#activity-start').val(activity.start);
+                this.elements.activityForm.find('#activity-end').val(activity.end);
+                
+                const submitBtn = this.elements.activityForm.find('#activity-submit-btn');
+                submitBtn.html('<i class="fa-solid fa-save"></i> บันทึกการเปลี่ยนแปลง');
+                this.elements.activityForm.find('#cancel-edit-activity-btn').removeClass('hidden');
+                
+                this.elements.activityForm[0].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            _resetActivityForm() {
+                this.state.editingPlanTaskId = null;
+                this.elements.activityForm[0].reset();
+                const submitBtn = this.elements.activityForm.find('#activity-submit-btn');
+                submitBtn.html('<i class="fa-solid fa-plus"></i> เพิ่มกิจกรรม');
+                this.elements.activityForm.find('#cancel-edit-activity-btn').addClass('hidden');
+            }
+            
+            _handleSaveActivity(e) {
+                e.preventDefault();
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if(!project) return;
+                
+                const activityData = {
+                    name: this.elements.activityForm.find('#activity-name').val(),
+                    start: this.elements.activityForm.find('#activity-start').val(),
+                    end: this.elements.activityForm.find('#activity-end').val(),
+                };
+
+                if (this.state.editingPlanTaskId) {
+                    const index = this.state.activities.findIndex(a => a.id === this.state.editingPlanTaskId);
+                    if (index > -1) {
+                        this.state.activities[index] = { ...this.state.activities[index], ...activityData };
+                    }
+                     this._showToast('แก้ไขกิจกรรมเรียบร้อยแล้ว');
+                } else {
+                    const newActivity = {
+                        id: Date.now(),
+                        ...activityData,
+                        progress: 0,
+                        status: 'Pending'
+                    };
+                    if(!project.activities) project.activities = [];
+                    project.activities.push(newActivity);
+                    this.state.activities = project.activities;
+                     this._showToast('เพิ่มกิจกรรมใหม่ในแผนแล้ว');
+                }
+                
+                this.state.activities.sort((a,b) => new Date(a.start) - new Date(b.start));
+                project.activities = this.state.activities;
+                this._renderPlanTab();
+                this._resetActivityForm();
+            }
+            
+            _handleAddSchedule(e) {
+                e.preventDefault();
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if (!project) return;
+                if (!project.schedules) {
+                    project.schedules = [];
+                }
+                const interval = this.container.find('#schedule-interval').val();
+                const newSchedule = {
+                    id: Date.now(),
+                    interval: parseInt(interval, 10),
+                    createdDate: new Date().toISOString()
+                };
+                project.schedules.push(newSchedule);
+                this._renderPeriodicSchedules();
+                this._showToast(`เพิ่มรอบการติดตามทุก ${interval} เดือนแล้ว`);
+            }
+            
+            _handleSaveReport(e) { 
+                e.preventDefault(); 
+                const index = parseInt($(e.currentTarget).find('#report-activity-index').val(), 10);
+                const progress = parseInt($(e.currentTarget).find('#report-progress-percent').val(), 10);
+                this.state.activities[index].progress = progress;
+                this.state.activities[index].status = 'Submitted';
+                this._renderTaskTable();
+                this._renderGanttChart();
+                this._hideModal(this.elements.reportModal); 
+                this._showToast('บันทึกรายงานแล้ว'); 
+            }
+            _handleSaveEvaluation(e) { 
+                e.preventDefault();
+                const index = parseInt($(e.currentTarget).find('#evaluate-activity-index').val(), 10);
+                this.state.activities[index].status = 'Evaluated';
+                this._renderTaskTable();
+                this._hideModal(this.elements.evaluateModal); 
+                this._showToast('บันทึกผลประเมินแล้ว'); 
+            }
+            _handlePagination(e) {
+                const target = $(e.currentTarget);
+                if(target.is(':disabled')) return;
+                const action = target.data('page-action');
+                if(action === 'prev') this.state.currentPage--;
+                else if (action === 'next') this.state.currentPage++;
+                else this.state.currentPage = target.data('page');
+                this._renderProjectList();
+                this._renderProjectPagination();
+            }
+
+            _openOutputModal(id = null) {
+                this.state.editingOutputId = id;
+                this.elements.outputForm[0].reset();
+                this.elements.outputForm.find('#output-form-type').html(this.state.outputTypes.map(t => `<option value="${t}">${t}</option>`).join(''));
+                if(id) {
+                    const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                    const output = project.outputs.find(o => o.id === id);
+                    this.elements.outputModal.find('#output-modal-title').text('แก้ไขผลผลิต');
+                    this.elements.outputForm.find('#output-name').val(output.name);
+                    this.elements.outputForm.find('#output-form-type').val(output.type);
+                    this.elements.outputForm.find('#output-description').val(output.description);
+                } else {
+                    this.elements.outputModal.find('#output-modal-title').text('เพิ่มผลผลิตใหม่');
+                }
+                this._showModal(this.elements.outputModal);
+            }
+            
+            _handleSaveOutput(e) {
+                e.preventDefault();
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                const data = {
+                    name: this.elements.outputForm.find('#output-name').val(),
+                    type: this.elements.outputForm.find('#output-form-type').val(),
+                    description: this.elements.outputForm.find('#output-description').val(),
+                    file: this.elements.outputForm.find('#output-file').val().split('\\').pop() || null,
+                };
+                if(this.state.editingOutputId) {
+                    const index = project.outputs.findIndex(o => o.id === this.state.editingOutputId);
+                    project.outputs[index] = {...project.outputs[index], ...data};
+                } else {
+                    project.outputs.push({id: Date.now(), ...data});
+                }
+                this._renderOutputsTab();
+                this._hideModal(this.elements.outputModal);
+                this._showToast('บันทึกข้อมูลผลผลิตเรียบร้อยแล้ว');
+            }
+
+            _handleEvaluatorSearch(e) {
+                const term = $(e.target).val().toLowerCase();
+                if(term.length < 1) { this.elements.evaluatorSearchResults.addClass('hidden'); return; }
+                const results = this.state.evaluators.filter(ev => ev.name.toLowerCase().includes(term) || ev.email.toLowerCase().includes(term));
+                if(results.length > 0) {
+                     this.elements.evaluatorSearchResults.html(results.map(r => `<div class="autocomplete-item" data-action="select-evaluator" data-id="${r.id}"><div class="autocomplete-item-name">${r.name}</div><div class="autocomplete-item-email">${r.email}</div></div>`).join('')).removeClass('hidden');
+                } else {
+                    this.elements.evaluatorSearchResults.addClass('hidden');
+                }
+            }
+
+            _selectEvaluator(id) {
+                const selected = this.state.evaluators.find(ev => ev.id === id);
+                this.state.selectedEvaluator = selected;
+                this.elements.evaluatorSearchInput.val(selected.name);
+                this.elements.evaluatorSearchResults.addClass('hidden');
+            }
+
+            _handleAssignEvaluator(e) {
+                e.preventDefault();
+                if(!this.state.selectedEvaluator) { this._showToast('กรุณาเลือกผู้ประเมิน', 'error'); return; }
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                const selectedScopes = this.elements.scopeSelectDropdown.find('input:checked').map((_, el) => $(el).val()).get();
+                if(selectedScopes.length === 0) { this._showToast('กรุณาเลือกขอบเขตการประเมิน', 'error'); return; }
+                const isAssigned = project.assignedEvaluators.some(ae => ae.evaluatorId === this.state.selectedEvaluator.id);
+                if (isAssigned) { this._showToast('ผู้ประเมินนี้ถูกเพิ่มในโครงการแล้ว', 'error'); return; }
+                const assignment = { id: Date.now(), evaluatorId: this.state.selectedEvaluator.id, type: this.container.find('#evaluator-type-select').val(), outputTypes: selectedScopes, status: 'Invited' };
+                project.assignedEvaluators.push(assignment);
+                this.elements.assignForm[0].reset();
+                this.state.selectedEvaluator = null;
+                this._updateScopeSelectText();
+                this._renderEvaluatorsTab();
+                this._showToast('ส่งคำเชิญผู้ประเมินเรียบร้อยแล้ว');
+            }
+
+            _confirmDelete(type, id) {
+                let name = '';
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                if (type === 'output') {
+                    name = project.outputs.find(o => o.id === id)?.name;
+                } else if (type === 'evaluator') {
+                    const assign = project.assignedEvaluators.find(ae => ae.id === id);
+                    name = this.state.evaluators.find(e => e.id === assign.evaluatorId)?.name;
+                } else if (type.startsWith('indicator-')) {
+                    const indicatorType = type.split('-')[1];
+                    name = this.state.selectedIndicators[indicatorType].find(i => i.id === id)?.name;
+                } else if (type === 'activity') {
+                    name = project.activities.find(a => a.id === id)?.name;
+                } else if (type === 'schedule') {
+                    const schedule = project.schedules.find(s => s.id === id);
+                    name = `รอบการติดตามทุก ${schedule.interval} เดือน`;
+                }
+                this.state.deleteAction = { type, id };
+                this.elements.deleteConfirmModal.find('#delete-confirm-text').text(`คุณแน่ใจหรือไม่ว่าต้องการลบ "${name}"?`);
+                this._showModal(this.elements.deleteConfirmModal);
+            }
+            
+            _handleDelete() {
+                if (!this.state.deleteAction) return;
+                const { type, id } = this.state.deleteAction;
+                const project = this.state.projects.find(p => p.id === this.state.selectedProjectId);
+                let message = '';
+                
+                if (type === 'output') {
+                    project.outputs = project.outputs.filter(o => o.id !== id);
+                    this._renderOutputsTab();
+                    message = 'ลบผลผลิตเรียบร้อยแล้ว';
+                } else if (type === 'evaluator') {
+                    project.assignedEvaluators = project.assignedEvaluators.filter(ae => ae.id !== id);
+                    this._renderEvaluatorsTab();
+                    message = 'ยกเลิกผู้ประเมินเรียบร้อยแล้ว';
+                } else if (type.startsWith('indicator-')) {
+                    const indicatorType = type.split('-')[1];
+                    this.state.selectedIndicators[indicatorType] = this.state.selectedIndicators[indicatorType].filter(i => i.id !== id);
+                    this._renderCustomIndicatorTable(indicatorType, this.state.selectedIndicators[indicatorType]);
+                    message = 'ลบตัวชี้วัดแล้ว';
+                } else if (type === 'schedule') {
+                    project.schedules = project.schedules.filter(s => s.id !== id);
+                    this._renderPeriodicSchedules();
+                    message = 'ลบรอบการติดตามแล้ว';
+                }
+                else if (type === 'activity') {
+                    project.activities = project.activities.filter(a => a.id !== id);
+                    this.state.activities = project.activities;
+                    this._renderPlanTab();
+                    message = 'ลบกิจกรรมแล้ว';
+                }
+
+                this._hideModal(this.elements.deleteConfirmModal);
+                this._showToast(message);
+                this.state.deleteAction = null;
+            }
+        }
+
+        $(document).ready(() => new ProjProjectManagement($('#app-container')));
+    </script>
+</body>
+</html>
+

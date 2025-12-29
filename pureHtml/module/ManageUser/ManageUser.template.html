@@ -1,0 +1,271 @@
+<div appMainItem="userManage">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">จัดการผู้ใช้</h1>
+    <div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-white p-5 rounded-lg shadow-md flex items-center">
+                <div class="bg-green-100 rounded-full p-3 mr-4"><i
+                        class="fas fa-users text-green-600 fa-lg"></i></div>
+                <div>
+                    <p class="text-sm text-gray-500">ผู้ใช้งานอยู่</p>
+                    <p class="text-2xl font-bold text-gray-800">3</p>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg shadow-md flex items-center">
+                <div class="bg-yellow-100 rounded-full p-3 mr-4"><i
+                        class="fas fa-user-clock text-yellow-600 fa-lg"></i></div>
+                <div>
+                    <p class="text-sm text-gray-500">ผู้ใช้ที่ถูกเชิญ</p>
+                    <p class="text-2xl font-bold text-gray-800">1</p>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg shadow-md flex items-center">
+                <div class="bg-gray-100 rounded-full p-3 mr-4"><i
+                        class="fas fa-user-slash text-gray-600 fa-lg"></i></div>
+                <div>
+                    <p class="text-sm text-gray-500">ผู้ใช้ที่ไม่ใช้งาน</p>
+                    <p class="text-2xl font-bold text-gray-800">1</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md" id="user-management-table-container">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+                <div id="bulk-actions-bar" class="hidden"><button id="bulk-delete-button"
+                        class="bg-red-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-red-700 transition-colors text-sm"><i
+                            class="fas fa-trash-alt mr-2"></i>ลบที่เลือก</button></div>
+                <div class="flex items-center gap-2 ml-auto">
+                    <input type="text" id="user-search-input" placeholder="ค้นหา..."
+                        class="w-48 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-merl-primary focus:border-transparent transition text-sm">
+                    <select id="user-role-filter"
+                        class="px-3 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-merl-primary focus:border-transparent transition text-sm">
+                        <option value="">ทุกบทบาท</option>
+                        <option value="Admin">ผู้ดูแลระบบ</option>
+                        <option value="FundOfficer">เจ้าหน้าที่ทุน</option>
+                        <option value="Researcher">นักวิจัย</option>
+                        <option value="PlanResponsible">ผู้รับผิดชอบแผนฯ</option>
+                        <option value="ProjectEvaluator">ผู้ประเมินโครงการ</option>
+                        <option value="PlanEvaluator">คณะติดตามและประเมินแผนฯ</option>
+                        <option value="Funder">เจ้าหน้าที่หน่วยงานผู้ให้ทุน</option>
+                    </select>
+                    <select id="user-status-filter"
+                        class="px-3 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-merl-primary focus:border-transparent transition text-sm">
+                        <option value="">ทุกสถานะ</option>
+                        <option value="Active">Active</option>
+                        <option value="Invited">Invited</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                    <button data-action="show-invite-modal"
+                        class="bg-merl-accent text-white py-2 px-4 rounded-lg font-semibold hover:opacity-90 transition-all duration-300 text-sm"><i
+                            class="fas fa-user-plus mr-2"></i>เชิญผู้ใช้งาน</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th class="p-4"><input type="checkbox" id="select-all-checkbox"></th>
+                            <th class="px-6 py-3">ชื่อ-สกุล</th>
+                            <th class="px-6 py-3">Email</th>
+                            <th class="px-6 py-3">บทบาท</th>
+                            <th class="px-6 py-3">สถานะ</th>
+                            <th class="px-6 py-3">Invited</th>
+                            <th class="px-6 py-3">Last Login</th>
+                            <th class="px-6 py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="w-4 p-4"><input type="checkbox" data-userid="1"
+                                    class="user-checkbox w-4 h-4 text-merl-accent bg-gray-100 border-gray-300 rounded focus:ring-merl-accent">
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-900">สมชาย ใจดี</td>
+                            <td class="px-6 py-4">somchai.j@example.com</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1"><span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">ผู้ดูแลระบบ</span>
+                                    <span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">นักวิจัย</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span
+                                    class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                            </td>
+                            <td class="px-6 py-4">2025-09-01</td>
+                            <td class="px-6 py-4">2025-10-03 10:15</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative group">
+                                        <button data-action="edit-user" data-id="1"
+                                            class="text-merl-primary hover:text-merl-secondary"><i
+                                                class="fa-solid fa-pencil"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">แก้ไข</span>
+                                    </div>
+                                    <div class="relative group">
+                                        <button data-action="delete-user" data-id="1"
+                                            class="text-red-500 hover:text-red-700"><i
+                                                class="fa-solid fa-trash-can"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">ลบ</span>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="w-4 p-4"><input type="checkbox" data-userid="2"
+                                    class="user-checkbox w-4 h-4 text-merl-accent bg-gray-100 border-gray-300 rounded focus:ring-merl-accent">
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-900">สมหญิง รักไทย</td>
+                            <td class="px-6 py-4">somyhing.r@example.com</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1"><span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">ผู้รับผิดชอบแผนฯ</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span
+                                    class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                            </td>
+                            <td class="px-6 py-4">2025-09-01</td>
+                            <td class="px-6 py-4">2025-10-02 09:00</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative group">
+                                        <button data-action="edit-user" data-id="2"
+                                            class="text-merl-primary hover:text-merl-secondary"><i
+                                                class="fa-solid fa-pencil"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">แก้ไข</span>
+                                    </div>
+                                    <div class="relative group">
+                                        <button data-action="delete-user" data-id="2"
+                                            class="text-red-500 hover:text-red-700"><i
+                                                class="fa-solid fa-trash-can"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">ลบ</span>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="w-4 p-4"><input type="checkbox" data-userid="3"
+                                    class="user-checkbox w-4 h-4 text-merl-accent bg-gray-100 border-gray-300 rounded focus:ring-merl-accent">
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-900">อาทิตย์ มีมานะ</td>
+                            <td class="px-6 py-4">artit.m@example.com</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1"><span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">เจ้าหน้าที่ทุน</span>
+                                    <span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-teal-100 text-teal-800">ผู้ประเมินโครงการ</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span
+                                    class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                            </td>
+                            <td class="px-6 py-4">2025-09-05</td>
+                            <td class="px-6 py-4">2025-10-03 08:30</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative group">
+                                        <button data-action="edit-user" data-id="3"
+                                            class="text-merl-primary hover:text-merl-secondary"><i
+                                                class="fa-solid fa-pencil"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">แก้ไข</span>
+                                    </div>
+                                    <div class="relative group">
+                                        <button data-action="delete-user" data-id="3"
+                                            class="text-red-500 hover:text-red-700"><i
+                                                class="fa-solid fa-trash-can"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">ลบ</span>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="w-4 p-4"><input type="checkbox" data-userid="4"
+                                    class="user-checkbox w-4 h-4 text-merl-accent bg-gray-100 border-gray-300 rounded focus:ring-merl-accent">
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-900">กานดา งามจิต</td>
+                            <td class="px-6 py-4">kanda.n@example.com</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1"><span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-teal-100 text-teal-800">ผู้ประเมินโครงการ</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span
+                                    class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Invited</span>
+                            </td>
+                            <td class="px-6 py-4">2025-09-20</td>
+                            <td class="px-6 py-4">-</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative group">
+                                        <button data-action="edit-user" data-id="4"
+                                            class="text-merl-primary hover:text-merl-secondary"><i
+                                                class="fa-solid fa-pencil"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">แก้ไข</span>
+                                    </div>
+                                    <div class="relative group">
+                                        <button data-action="delete-user" data-id="4"
+                                            class="text-red-500 hover:text-red-700"><i
+                                                class="fa-solid fa-trash-can"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">ลบ</span>
+                                    </div>
+                                    <div class="relative group">
+                                        <button data-action="resend-invite" data-id="4"
+                                            class="text-gray-500 hover:text-merl-accent"><i
+                                                class="fa-solid fa-paper-plane"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">ส่งคำเชิญอีกครั้ง</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="w-4 p-4"><input type="checkbox" data-userid="5"
+                                    class="user-checkbox w-4 h-4 text-merl-accent bg-gray-100 border-gray-300 rounded focus:ring-merl-accent">
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-900">วิชัย พัฒนา</td>
+                            <td class="px-6 py-4">vichai.p@example.com</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1"><span
+                                        class="px-2 py-1 text-xs font-medium rounded-full bg-indigo-100 text-indigo-800">เจ้าหน้าที่หน่วยงานผู้ให้ทุน</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span
+                                    class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                            </td>
+                            <td class="px-6 py-4">2025-09-02</td>
+                            <td class="px-6 py-4">2025-09-15 11:00</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative group">
+                                        <button data-action="edit-user" data-id="5"
+                                            class="text-merl-primary hover:text-merl-secondary"><i
+                                                class="fa-solid fa-pencil"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">แก้ไข</span>
+                                    </div>
+                                    <div class="relative group">
+                                        <button data-action="delete-user" data-id="5"
+                                            class="text-red-500 hover:text-red-700"><i
+                                                class="fa-solid fa-trash-can"></i></button>
+                                        <span
+                                            class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-auto min-w-max px-2 py-1 bg-gray-700 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">ลบ</span>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

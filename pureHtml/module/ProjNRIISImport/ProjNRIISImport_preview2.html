@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>นำเข้าข้อมูลโครงการจาก NRIIS (เวอร์ชันสมบูรณ์)</title>
+
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts for Thai and English typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .transition-all-smooth {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        :focus-visible {
+            outline: 3px solid #4f46e5;
+            outline-offset: 2px;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <div id="app-container" class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto"></div>
+
+    <script type="module">
+        /**
+         * ProjNRIISImport Class (Complete Version)
+         * Manages the UI and logic for importing project data from an Excel file using a Web Worker.
+         */
+        class ProjNRIISImport {
+            container = null;
+            elements = {};
+            worker = null;
+            state = {
+                file: null,
+                isLoading: false,
+                importResult: null,
+                currentPage: 1,
+            };
+            config = {
+                itemsPerPage: 10,
+                projectTypeMap: {1: 'แผนงาน', 2: 'โครงการเดี่ยว', 3: 'โครงการย่อย'},
+            };
+            lastFocusedElement = null; 
+
+            constructor(targetContainer) {
+                if (!targetContainer) {
+                    console.error("Target container not found.");
+                    return;
+                }
+                this.container = targetContainer;
+                this.render();
+                this.init();
+            }
+
+            render() {
+                const html = `
+                    <div class="space-y-8">
+                        <!-- Header Section -->
+                        <div>
+                            <h1 class="text-3xl font-bold text-slate-900">นำเข้าข้อมูลจาก NRIIS</h1>
+                            <p class="mt-1 text-slate-600">อัปโหลดไฟล์ Excel (.xlsx, .xls) เพื่อนำเข้าข้อมูลโครงการวิจัยเข้าระบบ</p>
+                        </div>
+
+                        <!-- Step 1: File Upload Panel -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h2 class="text-lg font-semibold text-slate-800 mb-4">ขั้นตอนที่ 1: อัปโหลดไฟล์</h2>
+                            <div id="file-drop-area" class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 rounded-lg text-center cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 transition-colors duration-300" role="button" tabindex="0" aria-label="พื้นที่สำหรับลากไฟล์มาวาง หรือคลิกเพื่อเลือกไฟล์">
+                                <i class="fa-solid fa-cloud-arrow-up text-4xl text-indigo-500"></i>
+                                <p class="mt-4 font-semibold text-slate-700">ลากไฟล์มาวางที่นี่ หรือ <span class="text-indigo-600">คลิกเพื่อเลือกไฟล์</span></p>
+                                <p class="text-xs text-slate-500 mt-1">รองรับไฟล์ประเภท .xlsx, .xls เท่านั้น</p>
+                            </div>
+                            <input type="file" id="file-input" class="hidden" accept=".xlsx, .xls, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                            <div id="file-info-container" class="mt-4"></div>
+                            <div class="flex justify-end mt-6">
+                                <button type="button" id="process-btn" class="inline-flex items-center gap-2 bg-indigo-600 text-white font-semibold py-2 px-5 rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i class="fa-solid fa-cogs"></i>
+                                    <span>ประมวลผลไฟล์</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Verification and Confirmation Panel -->
+                        <div id="result-panel" class="bg-white p-6 rounded-xl shadow-sm hidden">
+                             <h2 class="text-lg font-semibold text-slate-800 mb-4">ขั้นตอนที่ 2: ตรวจสอบและยืนยัน</h2>
+                            <div id="loading-overlay" class="flex flex-col items-center justify-center p-10 text-slate-500 hidden">
+                                <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" role="status"></div>
+                                <span class="mt-4 font-medium">กำลังประมวลผล...</span>
+                            </div>
+                            <div id="result-content" class="hidden">
+                                <div id="import-result-alert" class="mb-6"></div>
+                                <div id="preview-section" class="hidden">
+                                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                                        <table class="w-full text-sm text-left">
+                                            <thead class="bg-slate-50 text-xs text-slate-600 uppercase">
+                                                <tr>
+                                                    <th scope="col" class="px-6 py-3">รหัสโครงการ</th>
+                                                    <th scope="col" class="px-6 py-3">ชื่อโครงการ (ไทย)</th>
+                                                    <th scope="col" class="px-6 py-3">หัวหน้าโครงการ</th>
+                                                    <th scope="col" class="px-6 py-3">ปีงบประมาณ</th>
+                                                    <th scope="col" class="px-6 py-3 text-right">งบประมาณรวม</th>
+                                                    <th scope="col" class="px-6 py-3"><span class="sr-only">Actions</span></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="preview-table-body" class="divide-y divide-slate-200"></tbody>
+                                        </table>
+                                    </div>
+                                    <div id="pagination-controls" class="flex items-center justify-between mt-4 text-sm"></div>
+                                    <div class="flex justify-end mt-6">
+                                        <button type="button" id="confirm-import-btn" class="inline-flex items-center justify-center gap-2 bg-emerald-600 text-white font-semibold py-2 px-5 rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50">
+                                            <i class="fa-solid fa-check"></i>
+                                            <span>ยืนยันการนำเข้า</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Modal & Toast -->
+                    <div id="details-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 hidden transition-all-smooth opacity-0" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col transform scale-95 transition-all-smooth"><div class="flex justify-between items-center p-5 border-b border-slate-200 sticky top-0 bg-white"><h3 id="modal-title" class="text-xl font-semibold">รายละเอียดโครงการ</h3><button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-600 text-2xl leading-none w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100" aria-label="ปิดหน้าต่างรายละเอียด">&times;</button></div><div id="details-modal-body" class="p-6 overflow-y-auto"></div></div></div>
+                    <div id="toast-notification" class="fixed bottom-5 right-5 bg-slate-900 text-white py-3 px-6 rounded-lg shadow-lg flex items-center gap-3 z-50 transform translate-y-20 opacity-0 transition-all-smooth" role="alert" aria-live="assertive"><i id="toast-icon"></i><span id="toast-message"></span></div>
+                `;
+                this.container.innerHTML = html;
+            }
+
+            init() {
+                const el = (id) => this.container.querySelector(id);
+                this.elements = {
+                    fileDropArea: el('#file-drop-area'), fileInput: el('#file-input'),
+                    fileInfoContainer: el('#file-info-container'), processBtn: el('#process-btn'),
+                    resultPanel: el('#result-panel'), loadingOverlay: el('#loading-overlay'),
+                    loadingText: el('#loading-overlay span'), resultContent: el('#result-content'),
+                    importAlert: el('#import-result-alert'), previewSection: el('#preview-section'),
+                    previewTableBody: el('#preview-table-body'), confirmImportBtn: el('#confirm-import-btn'),
+                    detailsModal: el('#details-modal'), detailsModalBody: el('#details-modal-body'),
+                    toast: el('#toast-notification'), paginationControls: el('#pagination-controls'),
+                };
+                this._setupEventListeners();
+                this.elements.processBtn.disabled = true;
+            }
+
+            _handleFileSelect(file) {
+                if (!file || !/\.(xlsx|xls)$/i.test(file.name)) {
+                    this._showToast("กรุณาเลือกไฟล์ Excel (.xlsx, .xls) เท่านั้น", 'danger'); return;
+                }
+                this.state.file = file;
+                this.elements.fileInfoContainer.innerHTML = `<div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg"><div class="flex items-center gap-3 overflow-hidden"><i class="fa-solid fa-file-excel text-emerald-500 text-xl"></i><span class="font-medium text-sm text-slate-700 truncate">${file.name}</span></div><button type="button" class="text-slate-500 hover:text-red-600 text-lg leading-none w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-200" data-action="clear-file" aria-label="ลบไฟล์ที่เลือก">&times;</button></div>`;
+                this.elements.processBtn.disabled = false;
+                this.elements.resultPanel.classList.add('hidden');
+            }
+
+            _clearFile() {
+                this.state = { ...this.state, file: null, isLoading: false, importResult: null, currentPage: 1 };
+                this.elements.fileInput.value = '';
+                this.elements.fileInfoContainer.innerHTML = '';
+                this.elements.processBtn.disabled = true;
+                this.elements.resultPanel.classList.add('hidden');
+                this.elements.previewSection.classList.add('hidden');
+                if (this.worker) this.worker.terminate();
+            }
+
+            _updateLoadingStatus(message) {
+                if (this.elements.loadingText) this.elements.loadingText.textContent = message;
+            }
+
+            async _processFileWithWorker() {
+                if (!this.state.file) return;
+
+                this.state.isLoading = true;
+                this.elements.resultPanel.classList.remove('hidden');
+                this.elements.loadingOverlay.classList.remove('hidden');
+                this.elements.resultContent.classList.add('hidden');
+                this.elements.processBtn.disabled = true;
+                this.elements.confirmImportBtn.disabled = true;
+                this._updateLoadingStatus('กำลังเตรียมไฟล์...');
+
+                const fileBuffer = await this.state.file.arrayBuffer();
+                const workerScript = document.getElementById('worker-script').textContent;
+                const workerBlob = new Blob([workerScript], { type: 'application/javascript' });
+                this.worker = new Worker(URL.createObjectURL(workerBlob));
+
+                this.worker.onmessage = (e) => {
+                    const { type, payload } = e.data;
+                    switch (type) {
+                        case 'status': this._updateLoadingStatus(payload); break;
+                        case 'success': this._handleWorkerSuccess(payload); break;
+                        case 'error': this._handleWorkerError(payload); break;
+                    }
+                };
+                this.worker.onerror = (e) => this._handleWorkerError(`เกิดข้อผิดพลาดใน Worker: ${e.message}`);
+                this.worker.postMessage({ fileBuffer });
+            }
+
+            _handleWorkerSuccess(processedData) {
+                if (!processedData || processedData.length === 0) {
+                    this.state.importResult = { success: false, message: 'ประมวลผลสำเร็จ แต่ไม่พบข้อมูลโครงการในไฟล์' };
+                    this.elements.importAlert.innerHTML = `<div class="flex items-center gap-4 p-4 text-sm text-amber-800 rounded-lg bg-amber-100"><i class="fa-solid fa-info-circle text-xl"></i><span>${this.state.importResult.message}</span></div>`;
+                    this.elements.previewSection.classList.add('hidden');
+                } else {
+                    this.state.importResult = {
+                        success: true,
+                        message: `ประมวลผลไฟล์สำเร็จ พบ ${processedData.length} โครงการ`,
+                        data: processedData,
+                        
+                    };
+                    //pk
+                    console.log("Processed Data:", processedData);
+                    this.elements.importAlert.innerHTML = `<div class="flex items-center gap-4 p-4 text-sm text-green-800 rounded-lg bg-green-100"><i class="fa-solid fa-check-circle text-xl"></i><span>${this.state.importResult.message}</span></div>`;
+                    this.state.currentPage = 1;
+                    this._renderPreviewPage();
+                    this.elements.previewSection.classList.remove('hidden');
+                    this.elements.confirmImportBtn.disabled = false;
+                }
+                this._finalizeLoadingState();
+            }
+
+            _handleWorkerError(errorMessage) {
+                console.error("File processing error from worker:", errorMessage);
+                this.state.importResult = { success: false, message: errorMessage };
+                this.elements.importAlert.innerHTML = `<div class="flex items-center gap-4 p-4 text-sm text-red-800 rounded-lg bg-red-100"><i class="fa-solid fa-times-circle text-xl"></i><span>${errorMessage}</span></div>`;
+                this.elements.previewSection.classList.add('hidden');
+                this._finalizeLoadingState();
+            }
+
+            _finalizeLoadingState() {
+                this.state.isLoading = false;
+                this.elements.loadingOverlay.classList.add('hidden');
+                this.elements.resultContent.classList.remove('hidden');
+                this.elements.processBtn.disabled = false;
+                if (this.worker) {
+                    this.worker.terminate();
+                    this.worker = null;
+                }
+            }
+
+            _renderPreviewPage() {
+                if (!this.state.importResult?.data) return;
+                const { data } = this.state.importResult;
+                const { currentPage } = this.state;
+                const { itemsPerPage } = this.config;
+                const totalPages = Math.ceil(data.length / itemsPerPage);
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const pageData = data.slice(startIndex, startIndex + itemsPerPage);
+
+                this.elements.previewTableBody.innerHTML = pageData.map(p => {
+                    const leader = p.researchers.find(r => r.position === 'หัวหน้าโครงการ');
+                    const budget = p.totalBudget ? parseFloat(p.totalBudget).toLocaleString('th-TH', { style: 'currency', currency: 'THB' }) : '-';
+                    return `<tr class="hover:bg-slate-50"><td class="px-6 py-4 font-medium text-slate-900">${p.ProjectID}</td><td class="px-6 py-4 max-w-sm truncate" title="${p.ProjectNameTH}">${p.ProjectNameTH}</td><td class="px-6 py-4">${leader ? leader.name : '-'}</td><td class="px-6 py-4">${p.ProjectYearSubmit}</td><td class="px-6 py-4 text-right">${budget}</td><td class="px-6 py-4 text-right"><button type="button" class="font-medium text-indigo-600 hover:text-indigo-800" data-action="show-details" data-id="${p.ProjectID}">รายละเอียด</button></td></tr>`;
+                }).join('');
+
+                this._renderPaginationControls(totalPages);
+            }
+
+            _renderPaginationControls(totalPages) {
+                if (totalPages <= 1) {
+                    this.elements.paginationControls.innerHTML = ''; return;
+                }
+                const { currentPage } = this.state;
+                this.elements.paginationControls.innerHTML = `
+                    <button type="button" data-action="change-page" data-direction="-1" class="inline-flex items-center gap-2 font-semibold py-2 px-4 rounded-lg hover:bg-slate-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" ${currentPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-left"></i><span>ก่อนหน้า</span></button>
+                    <span class="font-medium" aria-label="Page ${currentPage} of ${totalPages}">หน้า ${currentPage} จาก ${totalPages}</span>
+                    <button type="button" data-action="change-page" data-direction="1" class="inline-flex items-center gap-2 font-semibold py-2 px-4 rounded-lg hover:bg-slate-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" ${currentPage === totalPages ? 'disabled' : ''}><span>ถัดไป</span><i class="fa-solid fa-arrow-right"></i></button>`;
+            }
+
+            async _confirmAndSendData() {
+                const btn = this.elements.confirmImportBtn;
+                const originalContent = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>กำลังบันทึก...</span>`;
+                try {
+                    console.log("Sending data to server:", this.state.importResult.data);
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    this._showToast(`บันทึกข้อมูล ${this.state.importResult.data.length} โครงการเรียบร้อยแล้ว`);
+                    this._clearFile();
+                } catch (error) {
+                    console.error("Error saving data:", error);
+                    this._showToast("เกิดข้อผิดพลาดในการบันทึกข้อมูล", "danger");
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalContent;
+                }
+            }
+
+            _showModal(modal) {
+                this.lastFocusedElement = document.activeElement;
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.add('opacity-100');
+                    modal.querySelector('.transform').classList.add('scale-100');
+                    modal.querySelector('[data-action="close-modal"]').focus();
+                }, 10);
+            }
+
+            _hideModal(modal) {
+                modal.classList.remove('opacity-100');
+                modal.querySelector('.transform').classList.remove('scale-100');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    this.lastFocusedElement?.focus();
+                }, 300);
+            }
+
+            _showToast(message, type = 'success') {
+                const icon = this.elements.toast.querySelector('#toast-icon');
+                this.elements.toast.querySelector('#toast-message').textContent = message;
+                icon.className = type === 'success' ? 'fa-solid fa-check-circle text-emerald-400' : 'fa-solid fa-exclamation-circle text-red-400';
+                this.elements.toast.classList.add('opacity-100', 'translate-y-0');
+                setTimeout(() => this.elements.toast.classList.remove('opacity-100', 'translate-y-0'), 3000);
+            }
+
+            _changePage(direction) {
+                 const totalPages = Math.ceil(this.state.importResult.data.length / this.config.itemsPerPage);
+                 const newPage = this.state.currentPage + direction;
+                 if (newPage >= 1 && newPage <= totalPages) {
+                     this.state.currentPage = newPage;
+                     this._renderPreviewPage();
+                 }
+            }
+
+            _displayProjectDetails(project) {
+                 const getProjectTypeName = (id) => this.config.projectTypeMap[id] || 'ไม่ระบุ';
+                 const formatObjective = (text) => !text ? '-' : text.split(/(?=\d+\.\s)/g).map(s => s.trim()).filter(Boolean).map(line => `<div>- ${line.replace(/^\d+\.\s/, '')}</div>`).join('');
+                 const budgetFormatted = project.totalBudget ? parseFloat(project.totalBudget).toLocaleString('th-TH', { style: 'currency', currency: 'THB' }) : '-';
+
+                // Create Budget Details HTML
+                let budgetDetailsHtml = '<p class="text-sm text-slate-500">ไม่พบรายละเอียดงบประมาณ</p>';
+                if (project.budgetDetails && project.budgetDetails.length > 0) {
+                    budgetDetailsHtml = `<ul class="space-y-2 text-sm">${project.budgetDetails.map(item => `
+                        <li class="flex justify-between items-start">
+                            <span class="text-slate-700">${item.detail || 'ไม่ระบุรายละเอียด'}</span>
+                            <span class="font-semibold text-slate-800 whitespace-nowrap">${parseFloat(item.amount).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ฿</span>
+                        </li>
+                    `).join('')}</ul>`;
+                }
+
+                // Create Outputs HTML
+                let outputsHtml = '<p class="text-sm text-slate-500">ไม่พบข้อมูลผลผลิต</p>';
+                if (project.outputs && project.outputs.length > 0) {
+                    outputsHtml = `<ul class="list-disc list-inside space-y-2 text-sm text-slate-700">${project.outputs.map(o => `<li>${o.detail}</li>`).join('')}</ul>`;
+                }
+
+                // REWORK: Create Activities List HTML with months
+                let activitiesHtml = '<p class="text-sm text-slate-500">ไม่พบข้อมูลกิจกรรม</p>';
+                if (project.activities && project.activities.length > 0) {
+                    const monthNames = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+                    
+                    const activitiesByYear = project.activities.reduce((acc, activity) => {
+                        const year = activity.year || 'ไม่ระบุปี';
+                        if (!acc[year]) {
+                            acc[year] = [];
+                        }
+                        acc[year].push(activity);
+                        return acc;
+                    }, {});
+
+                    activitiesHtml = Object.keys(activitiesByYear).sort((a, b) => b - a).map(year => { // Sort years descending
+                        return `<div class="mt-4">
+                            <h5 class="font-semibold text-slate-600">ปี ${year}</h5>
+                            <ul class="list-disc list-inside mt-2 space-y-2 text-sm text-slate-700">
+                                ${activitiesByYear[year].map(activity => {
+                                    const monthString = activity.months.map(m => monthNames[m - 1]).join(', ');
+                                    return `<li>
+                                        ${activity.name}
+                                        <span class="block text-xs text-indigo-600 font-medium ml-5">(${monthString})</span>
+                                    </li>`;
+                                }).join('')}
+                            </ul>
+                        </div>`
+                    }).join('');
+                }
+
+
+                 const detailsHtml = `
+                     <div class="space-y-8">
+                         <div><h4 class="text-lg font-bold text-indigo-700 mb-4 pb-2 border-b">ข้อมูลทั่วไป</h4><dl class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-5 text-sm"><div class="md:col-span-3"><dt class="font-semibold text-slate-500">ชื่อโครงการ (ไทย)</dt><dd class="text-slate-900 mt-1 font-semibold">${project.ProjectNameTH}</dd></div><div class="md:col-span-3"><dt class="font-semibold text-slate-500">ชื่อโครงการ (อังกฤษ)</dt><dd class="text-slate-900 mt-1">${project.ProjectNameEN || '-'}</dd></div><div><dt class="font-semibold text-slate-500">รหัสโครงการ</dt><dd class="text-slate-900 mt-1">${project.ProjectID}</dd></div><div><dt class="font-semibold text-slate-500">ปีงบประมาณ</dt><dd class="text-slate-900 mt-1">${project.ProjectYearSubmit}</dd></div><div><dt class="font-semibold text-slate-500">ประเภทโครงการ</dt><dd class="text-slate-900 mt-1">${getProjectTypeName(project.ProjectTypeID)}</dd></div></dl></div>
+                         
+                         <div><h4 class="text-lg font-bold text-indigo-700 mb-3 pb-2 border-b">งบประมาณ</h4><div class="p-4 bg-slate-50 rounded-lg"><div class="flex justify-between items-center mb-3"><span class="font-semibold text-slate-500">ยอดรวม</span><span class="font-semibold text-emerald-600 text-xl">${budgetFormatted}</span></div><hr class="mb-3">${budgetDetailsHtml}</div></div>
+
+                         <div class="space-y-6"><div><h4 class="text-lg font-bold text-indigo-700 mb-3 pb-2 border-b">บทคัดย่อ</h4><p class="text-sm text-slate-700 leading-relaxed">${project.ProjectAbstract || '-'}</p></div><div><h4 class="text-lg font-bold text-indigo-700 mb-3 pb-2 border-b">วัตถุประสงค์</h4><div class="text-sm text-slate-700 leading-relaxed space-y-1">${formatObjective(project.ProjectObjective)}</div></div></div>
+                         
+                         <div><h4 class="text-lg font-bold text-indigo-700 mb-3 pb-2 border-b">ผลผลิต (Output)</h4>${outputsHtml}</div>
+
+                         <div><h4 class="text-lg font-bold text-indigo-700 mb-3 pb-2 border-b">รายการกิจกรรม</h4>${activitiesHtml}</div>
+
+                         <div><h4 class="text-lg font-bold text-indigo-700 mb-3 pb-2 border-b">คณะผู้วิจัย</h4><ul class="space-y-2">${project.researchers.map(r => `<li class="flex items-center gap-4 p-2"><div class="w-8 h-8 rounded-full flex items-center justify-center ${r.position === 'หัวหน้าโครงการ' ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-600'}"><i class="fa-solid ${r.position === 'หัวหน้าโครงการ' ? 'fa-user-tie' : 'fa-user-cog'}"></i></div><div><p class="font-semibold text-slate-800">${r.name}</p><p class="text-xs text-slate-500">${r.position}</p></div></li>`).join('')}</ul></div>
+                     </div>`;
+                 this.elements.detailsModalBody.innerHTML = detailsHtml;
+                 this._showModal(this.elements.detailsModal);
+            }
+
+            _setupEventListeners() {
+                const actions = {
+                    'clear-file': () => this._clearFile(),
+                    'show-details': (target) => {
+                        const project = this.state.importResult.data.find(p => String(p.ProjectID).trim() == String(target.dataset.id).trim());
+                        if (project) this._displayProjectDetails(project);
+                    },
+                    'close-modal': (target) => this._hideModal(target.closest('.fixed')),
+                    'change-page': (target) => this._changePage(parseInt(target.dataset.direction, 10)),
+                };
+                this.container.addEventListener('click', (e) => {
+                    const actionTarget = e.target.closest('[data-action]');
+                    if (actionTarget) {
+                        const action = actionTarget.dataset.action;
+                        if (actions[action]) {
+                            actions[action](actionTarget);
+                        }
+                    }
+                    if (e.target.closest('#process-btn')) this._processFileWithWorker();
+                    if (e.target.closest('#confirm-import-btn')) this._confirmAndSendData();
+                });
+
+                this.elements.fileDropArea.addEventListener('click', () => this.elements.fileInput.click());
+                this.elements.fileDropArea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.elements.fileInput.click();
+                    }
+                });
+
+                this.elements.fileInput.addEventListener('change', (e) => this._handleFileSelect(e.target.files[0]));
+
+                ['dragenter', 'dragover'].forEach(eventName => this.elements.fileDropArea.addEventListener(eventName, (e) => { e.preventDefault(); e.stopPropagation(); this.elements.fileDropArea.classList.add('bg-indigo-50', 'border-indigo-500'); }));
+                ['dragleave', 'drop'].forEach(eventName => this.elements.fileDropArea.addEventListener(eventName, (e) => { e.preventDefault(); e.stopPropagation(); this.elements.fileDropArea.classList.remove('bg-indigo-50', 'border-indigo-500'); }));
+                this.elements.fileDropArea.addEventListener('drop', (e) => this._handleFileSelect(e.dataTransfer.files[0]));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ProjNRIISImport(document.getElementById('app-container'));
+        });
+    </script>
+
+    <!-- Web Worker Script -->
+    <script id="worker-script" type="text/plain">
+    /*
+        This script is dynamically loaded into a Web Worker.
+    */
+    importScripts('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+
+    const WORKER_CONFIG = {
+        requiredSheetKeys: ['project', 'researcher', 'coresearcher', 'budget', 'output', 'activity'],
+        positionMap: { 5: 'หัวหน้าโครงการ', 7: 'ผู้ร่วมวิจัย', 1: 'ผู้อำนวยการแผนงาน' },
+    };
+
+    function cleanKeys(data) {
+        if (!data || data.length === 0) return [];
+
+        return data.map(row => {
+            const newRow = {};
+            for (const key in row) {
+                if (Object.prototype.hasOwnProperty.call(row, key)) {
+                    if (!key.includes('__EMPTY')) {
+                        newRow[key.trim()] = row[key];
+                    }
+                }
+            }
+            return newRow;
+        });
+    }
+
+
+    self.onmessage = (e) => {
+        if (typeof XLSX === 'undefined' || typeof XLSX.read === 'undefined') {
+             postMessage({ type: 'error', payload: 'เกิดข้อผิดพลาด: ไม่สามารถโหลดไลบรารีสำหรับอ่านไฟล์ Excel ได้' });
+             return;
+        }
+
+        const { fileBuffer } = e.data;
+        try {
+            postMessage({ type: 'status', payload: 'กำลังอ่านข้อมูลไฟล์ (1/5)...' });
+            const workbook = XLSX.read(fileBuffer);
+
+            postMessage({ type: 'status', payload: 'กำลังตรวจสอบชีท (2/5)...' });
+            const sheetNameMap = new Map();
+            workbook.SheetNames.forEach(name => sheetNameMap.set(name.toLowerCase(), name));
+
+            const missingSheets = WORKER_CONFIG.requiredSheetKeys.filter(key => !sheetNameMap.has(key));
+            if (missingSheets.length > 0) {
+                throw new Error(`ไฟล์ของคุณไม่ถูกต้อง: ขาดชีทที่จำเป็น (${missingSheets.join(', ')}) กรุณาตรวจสอบไฟล์และลองอีกครั้ง`);
+            }
+
+            postMessage({ type: 'status', payload: 'กำลังแปลงข้อมูล (3/5)...' });
+            
+            const projects = cleanKeys(XLSX.utils.sheet_to_json(workbook.Sheets[sheetNameMap.get('project')]));
+            const researchers = cleanKeys(XLSX.utils.sheet_to_json(workbook.Sheets[sheetNameMap.get('researcher')]));
+            const coResearchers = cleanKeys(XLSX.utils.sheet_to_json(workbook.Sheets[sheetNameMap.get('coresearcher')]));
+            const budgets = cleanKeys(XLSX.utils.sheet_to_json(workbook.Sheets[sheetNameMap.get('budget')]));
+            const outputs = cleanKeys(XLSX.utils.sheet_to_json(workbook.Sheets[sheetNameMap.get('output')]));
+            const activities = cleanKeys(XLSX.utils.sheet_to_json(workbook.Sheets[sheetNameMap.get('activity')]));
+            
+            if (projects.length === 0) {
+                postMessage({ type: 'success', payload: [] });
+                return;
+            }
+
+            postMessage({ type: 'status', payload: 'กำลังเชื่อมโยงข้อมูล (4/5)...' });
+            const researcherMap = new Map(researchers.map(r => [String(r.UserID || '').trim(), r]));
+            
+            const activityMap = new Map();
+            activities.forEach(activity => {
+                const projectID = String(activity.ProjectID || '').trim();
+                // FIX: Use 'Activities' as the column name for the activity description
+                const activityName = activity.Activities;
+
+                if (projectID && activityName && activity.Year) {
+                    if (!activityMap.has(projectID)) {
+                        activityMap.set(projectID, []);
+                    }
+
+                    const activeMonths = [];
+                    for (let i = 1; i <= 12; i++) {
+                        const colName = 'M' + i;
+                        if (activity[colName] === true || String(activity[colName]).toLowerCase() === 'true') {
+                            activeMonths.push(i);
+                        }
+                    }
+
+                    if (activeMonths.length > 0) {
+                        activityMap.get(projectID).push({
+                            name: activityName,
+                            year: activity.Year,
+                            months: activeMonths
+                        });
+                    }
+                }
+            });
+
+            const budgetMap = new Map();
+            budgets.forEach(budget => {
+                const projectID = String(budget.ProjectID || '').trim();
+                if (projectID) {
+                    if (!budgetMap.has(projectID)) {
+                        budgetMap.set(projectID, { total: 0, details: [] });
+                    }
+                    const projBudget = budgetMap.get(projectID);
+                    const amount = parseFloat(budget.Budget) || 0;
+                    projBudget.total += amount;
+                    projBudget.details.push({
+                        detail: budget.BudgetDetail,
+                        amount: amount
+                    });
+                }
+            });
+
+            const outputMap = new Map();
+            outputs.forEach(output => {
+                const projectID = String(output.ProjectID || '').trim();
+                if(projectID) {
+                    if(!outputMap.has(projectID)) outputMap.set(projectID, []);
+                    outputMap.get(projectID).push({ detail: output.OutputDet });
+                }
+            });
+
+
+            postMessage({ type: 'status', payload: 'กำลังประมวลผลข้อมูล (5/5)...' });
+            const processedData = projects.map(project => {
+                const projectID = String(project.ProjectID || '').trim();
+                if (!projectID) return null;
+
+                const projectResearchers = coResearchers
+                    .filter(co => String(co.ProjectID || '').trim() === projectID)
+                    .map(co => {
+                        const researcherInfo = researcherMap.get(String(co.userID || '').trim());
+                        const name = researcherInfo ? `${researcherInfo.TitleName || ''}${researcherInfo.UserRealNameTH} ${researcherInfo.UserLastNameTH}`.trim() : 'ไม่พบข้อมูล';
+                        return {
+                            name: name,
+                            position: WORKER_CONFIG.positionMap[co.ResearchPositionID] || 'ไม่ระบุตำแหน่ง'
+                        };
+                    })
+                    .sort((a, b) => a.position === 'หัวหน้าโครงการ' ? -1 : 1);
+
+                const projectActivities = activityMap.get(projectID) || [];
+                
+                const projectBudget = budgetMap.get(projectID);
+                const projectOutputs = outputMap.get(projectID) || [];
+
+                return { 
+                    ...project, 
+                    researchers: projectResearchers, 
+                    activities: projectActivities,
+                    totalBudget: projectBudget ? projectBudget.total : 0,
+                    budgetDetails: projectBudget ? projectBudget.details : [],
+                    outputs: projectOutputs
+                };
+            }).filter(Boolean); 
+
+            postMessage({ type: 'success', payload: processedData });
+
+        } catch (error) {
+            console.error("Worker Error:", error);
+            postMessage({ type: 'error', payload: `เกิดข้อผิดพลาดในการประมวลผลไฟล์: ${error.message}` });
+        }
+    };
+    
+    </script>
+</body>
+</html>

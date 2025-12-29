@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตัวอย่างหน้านำเข้าข้อมูลจาก NRIIS</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap');
+        :root {
+            --color-text: #1f2937; --color-text-muted: #6b7280; --color-bg: #f9fafb; --color-surface: #ffffff;
+            --color-border: #e5e7eb; --color-primary: #4f46e5; --color-primary-hover: #4338ca;
+            --color-primary-light: #e0e7ff; --color-success: #057a55; --color-success-light: #def7ec;
+            --color-danger: #9b2c2c; --color-danger-light: #fed7d7;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --rounded-xl: 0.75rem; --rounded-lg: 0.5rem;
+        }
+        body { font-family: 'Sarabun', 'Inter', sans-serif; background-color: var(--color-bg); color: var(--color-text); margin: 0; padding: 2rem; }
+        .hidden { display: none !important; }
+        .merl-module-container .space-y-6 > * + * { margin-top: 1.5rem; }
+        .header { display: flex; flex-direction: column; gap: 1rem; }
+        @media (min-width: 768px) { .header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .header h2 { font-size: 1.875rem; font-weight: 800; margin: 0; line-height: 1.2; }
+        .header p { margin-top: 0.25rem; color: var(--color-text-muted); }
+        .panel { background-color: var(--color-surface); padding: 1.5rem; border-radius: var(--rounded-xl); box-shadow: var(--shadow-lg); overflow: hidden; }
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+        .button-group { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+        .btn { padding: 0.625rem 1.25rem; border-radius: var(--rounded-lg); font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-secondary { background-color: var(--color-surface); border-color: var(--color-border); color: #374151; }
+        .btn-secondary:hover { background-color: #f9fafb; }
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: var(--color-primary-hover); }
+        .btn-success { background-color: var(--color-success); color: white; }
+        .btn-success:hover { background-color: #046c4e; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn i { margin-right: 0.5rem; }
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+        .modal-backdrop.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+        .modal-content { background-color: var(--color-surface); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 720px; /* Increased width */ transform: scale(0.95); transition: transform 0.3s; }
+        .modal-backdrop.show .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+        .modal-close-btn { font-size: 1.5rem; color: #9ca3af; background: none; border: none; cursor: pointer; }
+        .modal-body { padding: 1.5rem; }
+        .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background-color: #111827; color: white; padding: 0.75rem 1.5rem; border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); z-index: 100; transform: translateY(5rem); opacity: 0; transition: transform 0.5s, opacity 0.5s; display: flex; align-items: center; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { margin-right: 0.75rem; }
+        .toast-success { color: #4ade80; }
+        
+        /* --- Module Specific Styles --- */
+        .proj-nriis-import-scope .file-drop-area { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; border: 2px dashed var(--color-border); border-radius: var(--rounded-lg); text-align: center; color: var(--color-text-muted); cursor: pointer; transition: all 0.2s; }
+        .proj-nriis-import-scope .file-drop-area.dragover { border-color: var(--color-primary); background-color: var(--color-primary-light); }
+        .proj-nriis-import-scope .file-drop-area i { font-size: 2rem; margin-bottom: 1rem; color: var(--color-primary); }
+        .proj-nriis-import-scope .file-drop-area p { margin: 0; font-weight: 500; }
+        .proj-nriis-import-scope .file-info { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); margin-top: 1rem; }
+        .proj-nriis-import-scope .file-info span { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .proj-nriis-import-scope .clear-btn { background: none; border: none; color: var(--color-text-muted); cursor: pointer; font-size: 1.25rem; }
+        .proj-nriis-import-scope .loading-overlay { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 2rem; font-weight: 500; color: var(--color-text-muted); }
+        .proj-nriis-import-scope .spinner { width: 24px; height: 24px; border: 3px solid var(--color-primary-light); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .proj-nriis-import-scope .alert { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border-radius: var(--rounded-lg); border: 1px solid transparent; }
+        .proj-nriis-import-scope .alert i { font-size: 1.25rem; }
+        .proj-nriis-import-scope .alert-success { background-color: var(--color-success-light); border-color: var(--color-success); color: var(--color-success); }
+        .proj-nriis-import-scope .alert-danger { background-color: var(--color-danger-light); border-color: var(--color-danger); color: var(--color-danger); }
+        .proj-nriis-import-scope .table-wrapper { overflow-x: auto; }
+        .proj-nriis-import-scope .main-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .proj-nriis-import-scope .main-table th, .proj-nriis-import-scope .main-table td { padding: 1rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; vertical-align: middle;}
+        .proj-nriis-import-scope .main-table thead { background-color: #f9fafb; }
+        .proj-nriis-import-scope .main-table th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--color-text-muted); }
+        .proj-nriis-import-scope .main-table tbody tr:hover { background-color: #f9fafb; }
+
+        /* --- Details Modal Table --- */
+        .details-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .details-table td { padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+        .details-table tr:last-child td { border-bottom: none; }
+        .details-table .label-cell { width: 200px; font-weight: 600; color: var(--color-text-muted); }
+        .details-table .data-cell { color: var(--color-text); }
+        .details-table .section-header { font-size: 1rem; font-weight: 700; color: var(--color-primary); padding-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div id="app-container"></div>
+    <script type="module">
+        class ProjNRIISImport {
+            container = null; elements = {};
+            state = { file: null, isLoading: false, importResult: null };
+            constructor(targetContainer) { this.container = targetContainer; this.render(); this.init(); }
+            render() {
+                const html = `
+                    <div class="merl-module-container proj-nriis-import-scope">
+                        <div class="space-y-6">
+                            <div class="header">
+                                <div>
+                                    <h2>นำเข้าข้อมูลจาก NRIIS</h2>
+                                    <p>อัปโหลดไฟล์ Excel (.xlsx, .xls) เพื่อนำเข้าข้อมูลโครงการ</p>
+                                </div>
+                            </div>
+                            <div class="panel">
+                                <h4>ขั้นตอนที่ 1: อัปโหลดไฟล์</h4>
+                                <div id="file-drop-area" class="file-drop-area">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    <p>ลากไฟล์มาวางที่นี่ หรือ <b>คลิกเพื่อเลือกไฟล์</b></p>
+                                    <span style="font-size: 0.75rem;">รองรับ .xlsx, .xls</span>
+                                </div>
+                                <input type="file" id="file-input" class="hidden" accept=".xlsx, .xls">
+                                <div id="file-info-container" class="hidden"></div>
+                                <div class="button-group">
+                                    <button id="upload-btn" class="btn btn-primary" disabled><i class="fa-solid fa-cogs"></i> ประมวลผลและแสดงตัวอย่าง</button>
+                                </div>
+                            </div>
+                            <div id="result-panel" class="panel hidden">
+                                <h4>ขั้นตอนที่ 2: ตรวจสอบและยืนยัน</h4>
+                                <div id="loading-overlay" class="loading-overlay hidden"><div class="spinner"></div><span>กำลังประมวลผลไฟล์...</span></div>
+                                <div id="result-content">
+                                    <div id="import-result-alert" style="margin-bottom: 1.5rem;"></div>
+                                    <div id="preview-section" class="hidden">
+                                        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 1rem;">ตัวอย่างข้อมูล 5 รายการแรกจากไฟล์:</p>
+                                        <div class="table-wrapper">
+                                            <table class="main-table">
+                                                <thead><tr><th>รหัสโครงการ</th><th>ชื่อโครงการ</th><th>หัวหน้าโครงการ</th><th>ปีงบประมาณ</th><th></th></tr></thead>
+                                                <tbody id="preview-table-body"></tbody>
+                                            </table>
+                                        </div>
+                                        <div class="button-group">
+                                            <button id="confirm-import-btn" class="btn btn-success"><i class="fa-solid fa-check"></i> ยืนยันการนำเข้า</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="details-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3>รายละเอียดโครงการ</h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><div id="details-modal-body" class="modal-body"></div></div></div>
+                        <div id="toast-notification" class="toast"><i id="toast-icon"></i><span id="toast-message"></span></div>
+                    </div>`;
+                this.container.innerHTML = html;
+            }
+            init() {
+                this.elements = {
+                    fileDropArea: this.container.querySelector('#file-drop-area'),
+                    fileInput: this.container.querySelector('#file-input'),
+                    fileInfoContainer: this.container.querySelector('#file-info-container'),
+                    uploadBtn: this.container.querySelector('#upload-btn'),
+                    resultPanel: this.container.querySelector('#result-panel'),
+                    loadingOverlay: this.container.querySelector('#loading-overlay'),
+                    resultContent: this.container.querySelector('#result-content'),
+                    importAlert: this.container.querySelector('#import-result-alert'),
+                    previewSection: this.container.querySelector('#preview-section'),
+                    previewTableBody: this.container.querySelector('#preview-table-body'),
+                    confirmImportBtn: this.container.querySelector('#confirm-import-btn'),
+                    detailsModal: this.container.querySelector('#details-modal'),
+                    detailsModalBody: this.container.querySelector('#details-modal-body'),
+                    toast: this.container.querySelector('#toast-notification'),
+                };
+                this._setupEventListeners();
+            }
+            _handleFileSelect(file) {
+                if (file) {
+                    this.state.file = file;
+                    this.elements.fileInfoContainer.innerHTML = `<div class="file-info"><span><i class="fa-solid fa-file-excel" style="margin-right: 8px; color: var(--color-success);"></i>${file.name}</span><button class="clear-btn" id="clear-file-btn">&times;</button></div>`;
+                    this.elements.fileInfoContainer.classList.remove('hidden');
+                    this.elements.uploadBtn.disabled = false;
+                }
+            }
+            _clearFile() {
+                this.state.file = null;
+                this.elements.fileInput.value = '';
+                this.elements.fileInfoContainer.classList.add('hidden');
+                this.elements.uploadBtn.disabled = true;
+                this.elements.resultPanel.classList.add('hidden');
+            }
+            _simulateUpload() {
+                this.state.isLoading = true;
+                this.elements.resultPanel.classList.remove('hidden');
+                this.elements.loadingOverlay.classList.remove('hidden');
+                this.elements.resultContent.classList.add('hidden');
+
+                setTimeout(() => {
+                    this.state.isLoading = false;
+                    this.elements.loadingOverlay.classList.add('hidden');
+                    this.elements.resultContent.classList.remove('hidden');
+
+                    const isSuccess = Math.random() > 0.3;
+                    if (isSuccess) {
+                        this.state.importResult = { success: true, message: 'ประมวลผลไฟล์สำเร็จ พบ 25 โครงการใหม่', data: [
+                            {id: 'P001', name_th: 'โครงการระบบติดตามและประเมินผลสำเร็จเพื่อการปรับปรุงและเรียนรู้ (MERL)', name_en: 'Project Monitoring, Evaluation, Resolution and Learning System', type: 'โครงการเดี่ยว', duration: '1 ปี 0 เดือน', budget: 3000000, project_type: 'โครงการใหม่', submitted_other: 'ไม่ยื่นเสนอ', keyword_th: 'การติดตาม,การประเมินผล,การปรับปรุง,และการเรียนรู้', keyword_en: 'Monitoring,Evaluation,Resolution and Learning', leader: 'รศ.ดร.สมชาย ใจดี', year: 2025},
+                            {id: 'P002', name_th: 'วิจัยและพัฒนาวัสดุกราฟีน', name_en: 'Graphene Material Research and Development', type: 'โครงการเดี่ยว', duration: '2 ปี 6 เดือน', budget: 5000000, project_type: 'โครงการต่อเนื่อง', submitted_other: 'ไม่ยื่นเสนอ', keyword_th: 'กราฟีน,วัสดุศาสตร์', keyword_en: 'Graphene, Material Science', leader: 'ศ.ดร.สมศรี มีสุข', year: 2025},
+                            // Add more mock data if needed
+                        ]};
+                        this.elements.importAlert.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check-circle"></i>${this.state.importResult.message}</div>`;
+                        this.elements.previewTableBody.innerHTML = this.state.importResult.data.slice(0, 5).map(p => `
+                            <tr>
+                                <td>${p.id}</td>
+                                <td>${p.name_th}</td>
+                                <td>${p.leader}</td>
+                                <td>${p.year}</td>
+                                <td style="text-align: right;"><button class="btn btn-secondary btn-sm" data-action="show-details" data-id="${p.id}">รายละเอียด</button></td>
+                            </tr>`).join('');
+                        this.elements.previewSection.classList.remove('hidden');
+                    } else {
+                        this.state.importResult = { success: false, message: 'ประมวลผลล้มเหลว: ไม่พบชีท "Projects" ในไฟล์' };
+                        this.elements.importAlert.innerHTML = `<div class="alert alert-danger"><i class="fa-solid fa-times-circle"></i>${this.state.importResult.message}</div>`;
+                        this.elements.previewSection.classList.add('hidden');
+                    }
+                }, 2000);
+            }
+            _showModal(modal) { modal.classList.add('show'); }
+            _hideModal(modal) { modal.classList.remove('show'); }
+            _showToast(message, type = 'success') {
+                const icon = this.elements.toast.querySelector('#toast-icon');
+                this.elements.toast.querySelector('#toast-message').textContent = message;
+                icon.className = type === 'success' ? 'fa-solid fa-check-circle toast-success' : 'fa-solid fa-exclamation-circle toast-error';
+                this.elements.toast.classList.add('show');
+                setTimeout(() => this.elements.toast.classList.remove('show'), 3000);
+            }
+            _setupEventListeners() {
+                this.elements.fileDropArea.addEventListener('click', () => this.elements.fileInput.click());
+                this.elements.fileInput.addEventListener('change', (e) => this._handleFileSelect(e.target.files[0]));
+                this.container.addEventListener('click', (e) => {
+                    if (e.target.id === 'clear-file-btn') this._clearFile();
+                    if (e.target.id === 'upload-btn') this._simulateUpload();
+                    if (e.target.id === 'confirm-import-btn') {
+                        this._showToast('ยืนยันการนำเข้าข้อมูล 25 โครงการเรียบร้อยแล้ว');
+                        this._clearFile();
+                    }
+                    if (e.target.closest('[data-action="show-details"]')) {
+                        const id = e.target.closest('[data-action="show-details"]').dataset.id;
+                        const project = this.state.importResult.data.find(p => p.id === id);
+                        
+                        const detailsHtml = `
+                            <h4 class="section-header" style="padding-top:0;">รายละเอียดโครงการ</h4>
+                            <table class="details-table">
+                                <tr><td class="label-cell">ชื่อโครงการ (ภาษาไทย)</td><td class="data-cell">${project.name_th}</td></tr>
+                                <tr><td class="label-cell">ชื่อโครงการ (ภาษาอังกฤษ)</td><td class="data-cell">${project.name_en}</td></tr>
+                                <tr><td class="label-cell">ประเภทโครงการ</td><td class="data-cell">${project.type}</td></tr>
+                                <tr><td class="label-cell">ระยะเวลาโครงการ</td><td class="data-cell">${project.duration}</td></tr>
+                                <tr><td class="label-cell">งบประมาณที่เสนอขอ</td><td class="data-cell">${new Intl.NumberFormat('th-TH').format(project.budget)} บาท</td></tr>
+                                <tr><td class="label-cell">ลักษณะโครงการ</td><td class="data-cell">${project.project_type}</td></tr>
+                                <tr><td class="label-cell">โครงการยื่นเสนอขอรับทุนจากหน่วยงานอื่น</td><td class="data-cell">${project.submitted_other}</td></tr>
+                            </table>
+                            <h4 class="section-header">คำสำคัญ</h4>
+                             <table class="details-table">
+                                <tr><td class="label-cell">ภาษาไทย</td><td class="data-cell">${project.keyword_th}</td></tr>
+                                <tr><td class="label-cell">ภาษาอังกฤษ</td><td class="data-cell">${project.keyword_en}</td></tr>
+                            </table>
+                        `;
+
+                        this.elements.detailsModalBody.innerHTML = detailsHtml;
+                        this._showModal(this.elements.detailsModal);
+                    }
+                    if (e.target.closest('[data-action="close-modal"]')) {
+                        this._hideModal(e.target.closest('.modal-backdrop'));
+                    }
+                });
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    this.elements.fileDropArea.addEventListener(eventName, (e) => { e.preventDefault(); e.stopPropagation(); }, false);
+                });
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    this.elements.fileDropArea.addEventListener(eventName, () => this.elements.fileDropArea.classList.add('dragover'), false);
+                });
+                ['dragleave', 'drop'].forEach(eventName => {
+                    this.elements.fileDropArea.addEventListener(eventName, () => this.elements.fileDropArea.classList.remove('dragover'), false);
+                });
+                this.elements.fileDropArea.addEventListener('drop', (e) => this._handleFileSelect(e.dataTransfer.files[0]), false);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => new ProjNRIISImport(document.getElementById('app-container')));
+    </script>
+</body>
+</html>
+

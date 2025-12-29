@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตัวอย่างหน้าจัดการเทมเพลตอีเมล</title>
+    
+    <!-- Font Awesome for Icons (Dependency الوحيدที่เหลืออยู่) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- General Setup & Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap');
+        :root {
+            --color-text: #1f2937;
+            --color-text-muted: #6b7280;
+            --color-bg: #f9fafb;
+            --color-surface: #ffffff;
+            --color-border: #e5e7eb;
+            --color-primary: #4f46e5;
+            --color-primary-hover: #4338ca;
+            --color-primary-light: #e0e7ff;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --rounded-xl: 0.75rem;
+            --rounded-lg: 0.5rem;
+        }
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            padding: 2rem;
+        }
+        /* --- Main Layout --- */
+        .merl-module-container .space-y-6 > * + * { margin-top: 1.5rem; }
+        .header { display: flex; flex-direction: column; }
+        @media (min-width: 768px) { .header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .header h2 { font-size: 1.875rem; font-weight: 800; margin: 0; }
+        .header p { margin-top: 0.25rem; color: var(--color-text-muted); }
+        .main-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @media (min-width: 1024px) { .main-grid { grid-template-columns: repeat(3, 1fr); } .main-grid .editor-panel { grid-column: span 2 / span 2; } }
+        .panel { background-color: var(--color-surface); padding: 1.5rem; border-radius: var(--rounded-xl); box-shadow: var(--shadow-lg); }
+        .panel-header h4 { font-size: 1.125rem; font-weight: 600; margin: 0 0 0.25rem 0; }
+        .panel-header p { font-size: 0.875rem; color: var(--color-text-muted); margin: 0 0 1rem 0; }
+        /* --- Form Elements --- */
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; }
+        input[type="text"] { margin-top: 0.25rem; width: 100%; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-sizing: border-box; }
+        input[type="text"]:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-light); }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        /* --- Editor --- */
+        .editor-container { margin-top: 0.25rem; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); overflow: hidden; }
+        .editor-toolbar { padding: 0.5rem; background-color: #f9fafb; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 0.25rem; }
+        .editor-action { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 6px; color: #4B5563; transition: background-color 0.2s; background: none; border: none; cursor: pointer; }
+        .editor-action:hover { background-color: #E5E7EB; }
+        #email-editor { padding: 1rem; min-height: 250px; overflow-y: auto; }
+        #email-editor:focus { outline: none; }
+        /* --- Buttons & Tags --- */
+        .button-group { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; }
+        .btn { padding: 0.625rem 1.25rem; border-radius: var(--rounded-lg); font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; }
+        .btn-secondary { background-color: var(--color-surface); border-color: var(--color-border); color: #374151; }
+        .btn-secondary:hover { background-color: #f9fafb; }
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: var(--color-primary-hover); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn i { margin-right: 0.5rem; }
+        .tags-container { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .variable-tag { cursor: pointer; background-color: #F3F4F6; color: #4B5563; padding: 4px 12px; border-radius: 9999px; font-size: 0.875rem; font-family: 'Courier New', Courier, monospace; transition: all 0.2s; }
+        .variable-tag:hover { background-color: var(--color-primary-light); color: var(--color-primary); }
+        /* --- Template List Item --- */
+        .template-item { position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 12px 16px; border-radius: var(--rounded-lg); transition: all 0.2s; color: #4B5563; font-weight: 500; border-left: 3px solid transparent; background: none; border: none; cursor: pointer; }
+        .template-item:hover { background-color: #F9FAFB; }
+        .template-item .icon-arrow { opacity: 0; transition: opacity 0.2s; color: #9CA3AF; }
+        .template-item.active { background-color: #F0F9FF; color: #0284C7; font-weight: 600; border-left-color: #0284C7; }
+        .template-item.active .icon-arrow { opacity: 1; color: #0284C7; }
+        /* --- Modals & Toast --- */
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+        .modal-backdrop.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+        .modal-content { background-color: var(--color-surface); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 600px; transform: scale(0.95); transition: transform 0.3s; }
+        .modal-backdrop.show .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--color-border); }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+        .modal-close-btn { font-size: 1.5rem; color: #9ca3af; background: none; border: none; cursor: pointer; }
+        .modal-body { padding: 1.5rem; }
+        .modal-body .prose { max-width: none; }
+        .confirm-modal-content { max-width: 448px; text-align: center; }
+        .confirm-modal-content i { font-size: 2.25rem; color: #facc15; }
+        .confirm-modal-content h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0.5rem 0; }
+        .confirm-modal-content p { color: var(--color-text-muted); margin: 0 0 1.5rem 0; }
+        .btn-danger { background-color: #dc2626; color: white; }
+        .btn-danger:hover { background-color: #b91c1c; }
+        .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background-color: #111827; color: white; padding: 0.75rem 1.5rem; border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); z-index: 100; transform: translateY(5rem); opacity: 0; transition: transform 0.5s, opacity 0.5s; display: flex; align-items: center; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { margin-right: 0.75rem; }
+        .toast-success { color: #4ade80; }
+        .toast-error { color: #f87171; }
+    </style>
+</head>
+<body>
+
+    <div id="app-container"></div>
+
+    <script type="module">
+        class ConfigEmailTemplate {
+            container = null;
+            elements = {};
+            state = { activeTemplateId: null, lastSelectionRange: null, isDirty: false, discardConfirmedCallback: null };
+            emailHeader = `<div style="text-align: center; padding-bottom: 20px; border-bottom: 1px solid #e5e7eb;"><h1 style="font-size: 24px; color: #1e3a8a;">MERL System</h1></div><div style="padding-top: 20px;">`;
+            emailFooter = `</div><div style="text-align: center; padding-top: 20px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280;"><p>&copy; ${new Date().getFullYear()} MERL System</p><p>This is an automated email.</p></div>`;
+            mockData = [
+                { id: 'invite-user', name: 'เชิญผู้ใช้งานใหม่', subject: 'ขอเชิญเข้าร่วมระบบ MERL', body: 'สวัสดี {{user_name}}, <br><br>คุณได้รับเชิญให้เข้าร่วมระบบ MERL ในฐานะ <strong>{{user_role}}</strong>', variables: ['{{user_name}}', '{{user_role}}'] },
+                { id: 'password-reset', name: 'รีเซ็ตรหัสผ่าน', subject: 'คำขอรีเซ็ตรหัสผ่านสำหรับ MERL', body: 'สวัสดี {{user_name}},<br><br>โปรดคลิกที่ลิงก์ต่อไปนี้เพื่อรีเซ็ตรหัสผ่านของคุณ: <a href="{{reset_link}}">รีเซ็ตรหัสผ่าน</a>', variables: ['{{user_name}}', '{{reset_link}}'] }
+            ];
+
+            constructor(targetContainer) {
+                this.container = targetContainer;
+                this.render();
+                this.init();
+            }
+
+            render() {
+                const html = `
+                    <div class="merl-module-container">
+                        <div class="space-y-6">
+                            <div class="header">
+                                <div>
+                                    <h2>จัดการเทมเพลตอีเมล</h2>
+                                    <p>แก้ไขเนื้อหาอีเมลอัตโนมัติที่ส่งจากระบบ</p>
+                                </div>
+                            </div>
+                            <div class="main-grid">
+                                <div class="panel">
+                                    <div class="panel-header">
+                                        <h4>เทมเพลตอีเมล</h4>
+                                        <p>เลือกเทมเพลตเพื่อแก้ไข</p>
+                                    </div>
+                                    <div id="template-list-container"></div>
+                                </div>
+                                <div class="panel editor-panel">
+                                    <div>
+                                        <label for="email-subject">หัวข้ออีเมล</label>
+                                        <input type="text" id="email-subject">
+                                    </div>
+                                    <div class="mt-4">
+                                        <label>เนื้อหาอีเมล (Body)</label>
+                                        <div class="editor-container">
+                                            <div class="editor-toolbar">
+                                                <button type="button" class="editor-action" data-command="bold"><i class="fa-solid fa-bold"></i></button>
+                                                <button type="button" class="editor-action" data-command="italic"><i class="fa-solid fa-italic"></i></button>
+                                                <button type="button" class="editor-action" data-command="underline"><i class="fa-solid fa-underline"></i></button>
+                                            </div>
+                                            <div id="email-editor" contenteditable="true"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <h5 class="panel-header" style="margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500;">ตัวแปรที่ใช้ได้ (คลิกเพื่อแทรก)</h5>
+                                        <div id="variable-tags-container" class="tags-container"></div>
+                                    </div>
+                                    <div class="mt-6 button-group">
+                                        <button id="preview-template-btn" type="button" class="btn btn-secondary"><i class="fa-solid fa-eye"></i>แสดงตัวอย่าง</button>
+                                        <button id="save-template-btn" type="button" class="btn btn-primary"><i class="fa-solid fa-save"></i>บันทึก</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="preview-modal" class="modal-backdrop"><div class="modal-content"><div class="modal-header"><h3>ตัวอย่างอีเมล</h3><button data-action="close-modal" class="modal-close-btn">&times;</button></div><div class="modal-body"><div class="mb-4"><span style="font-weight: bold;">Subject: </span><span id="preview-subject"></span></div><div style="border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; background-color: #f9fafb;"><div id="preview-body" class="prose"></div></div></div></div></div>
+                        <div id="confirm-modal" class="modal-backdrop"><div class="modal-content confirm-modal-content"><div class="modal-body"><i class="fa-solid fa-exclamation-triangle"></i><h3>การเปลี่ยนแปลงที่ยังไม่ได้บันทึก</h3><p>ต้องการละทิ้งการเปลี่ยนแปลงหรือไม่?</p><div class="button-group" style="justify-content: center;"><button data-action="confirm-discard" class="btn btn-danger">ละทิ้ง</button><button data-action="cancel-discard" class="btn btn-secondary">ยกเลิก</button></div></div></div></div>
+                        <div id="toast-notification" class="toast"><i id="toast-icon"></i><span id="toast-message"></span></div>
+                    </div>
+                `;
+                this.container.innerHTML = html;
+            }
+
+            init() {
+                this.elements = {
+                    listContainer: this.container.querySelector('#template-list-container'),
+                    subject: this.container.querySelector('#email-subject'),
+                    editor: this.container.querySelector('#email-editor'),
+                    varTagsContainer: this.container.querySelector('#variable-tags-container'),
+                    saveBtn: this.container.querySelector('#save-template-btn'),
+                    previewModal: this.container.querySelector('#preview-modal'),
+                    confirmModal: this.container.querySelector('#confirm-modal'),
+                    toast: this.container.querySelector('#toast-notification')
+                };
+
+                this._renderTemplateList();
+                this._loadTemplateIntoEditor(this.mockData[0].id);
+                this._setupEventListeners();
+            }
+
+            _renderTemplateList() {
+                this.elements.listContainer.innerHTML = this.mockData.map(template => `
+                    <button type="button" class="template-item" data-id="${template.id}">
+                        <span>${template.name}</span>
+                        <i class="fa-solid fa-chevron-right icon-arrow"></i>
+                    </button>
+                `).join('');
+            }
+
+            _loadTemplateIntoEditor(templateId) {
+                this.state.activeTemplateId = templateId;
+                this.container.querySelectorAll('.template-item').forEach(el => el.classList.remove('active'));
+                this.container.querySelector(`.template-item[data-id="${templateId}"]`).classList.add('active');
+                
+                const template = this.mockData.find(t => t.id === templateId);
+                if (template) {
+                    this.elements.subject.value = template.subject;
+                    this.elements.editor.innerHTML = template.body;
+                    this.elements.varTagsContainer.innerHTML = template.variables.map(v => `<span class="variable-tag">${v}</span>`).join('');
+                }
+                this._setDirty(false);
+            }
+
+            _setDirty(isDirty) {
+                this.state.isDirty = isDirty;
+                this.elements.saveBtn.disabled = !isDirty;
+            }
+
+            _handleUnsavedChanges(callback) {
+                if (this.state.isDirty) {
+                    this.state.discardConfirmedCallback = callback;
+                    this.elements.confirmModal.classList.add('show');
+                } else {
+                    callback();
+                }
+            }
+
+            _showToast(message, type = 'success') {
+                const icon = this.elements.toast.querySelector('#toast-icon');
+                this.elements.toast.querySelector('#toast-message').textContent = message;
+                icon.className = type === 'success' 
+                    ? 'fa-solid fa-check-circle toast-success' 
+                    : 'fa-solid fa-exclamation-circle toast-error';
+                this.elements.toast.classList.add('show');
+                setTimeout(() => this.elements.toast.classList.remove('show'), 3000);
+            }
+
+            _setupEventListeners() {
+                const saveSelection = () => {
+                    const sel = window.getSelection();
+                    if (sel.getRangeAt && sel.rangeCount && this.elements.editor.contains(sel.anchorNode)) {
+                        this.state.lastSelectionRange = sel.getRangeAt(0);
+                    }
+                };
+                this.elements.editor.addEventListener('mouseup', saveSelection);
+                this.elements.editor.addEventListener('keyup', saveSelection);
+                this.elements.editor.addEventListener('blur', saveSelection);
+
+                this.elements.subject.addEventListener('input', () => this._setDirty(true));
+                this.elements.editor.addEventListener('input', () => this._setDirty(true));
+
+                this.container.addEventListener('click', (e) => {
+                    const templateItem = e.target.closest('.template-item');
+                    if (templateItem) {
+                        const templateId = templateItem.dataset.id;
+                        if (templateId !== this.state.activeTemplateId) {
+                            this._handleUnsavedChanges(() => this._loadTemplateIntoEditor(templateId));
+                        }
+                        return;
+                    }
+
+                    const editorAction = e.target.closest('.editor-action');
+                    if (editorAction) {
+                        document.execCommand(editorAction.dataset.command, false, null);
+                        this.elements.editor.focus();
+                        this._setDirty(true);
+                        return;
+                    }
+
+                    const varTag = e.target.closest('.variable-tag');
+                    if (varTag) {
+                        this.elements.editor.focus();
+                        if (this.state.lastSelectionRange) {
+                            window.getSelection().removeAllRanges();
+                            window.getSelection().addRange(this.state.lastSelectionRange);
+                        }
+                        document.execCommand('insertText', false, ` ${varTag.textContent} `);
+                        this._setDirty(true);
+                        return;
+                    }
+
+                    if (e.target.closest('#save-template-btn')) {
+                        const index = this.mockData.findIndex(t => t.id === this.state.activeTemplateId);
+                        if (index !== -1) {
+                            this.mockData[index].subject = this.elements.subject.value;
+                            this.mockData[index].body = this.elements.editor.innerHTML;
+                        }
+                        this._showToast('บันทึกการเปลี่ยนแปลงเรียบร้อยแล้ว');
+                        this._setDirty(false);
+                        return;
+                    }
+                    
+                    if (e.target.closest('#preview-template-btn')) {
+                        let subject = this.elements.subject.value;
+                        let body = this.elements.editor.innerHTML;
+                        const template = this.mockData.find(t => t.id === this.state.activeTemplateId);
+                        if(template) {
+                           template.variables.forEach(v => {
+                                const placeholder = v.replace(/{{|}}/g, '');
+                                const regex = new RegExp(v.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g');
+                                subject = subject.replace(regex, `[${placeholder}]`);
+                                body = body.replace(regex, `[${placeholder}]`);
+                           });
+                        }
+                        this.container.querySelector('#preview-subject').textContent = subject;
+                        this.container.querySelector('#preview-body').innerHTML = this.emailHeader + body + this.emailFooter;
+                        this.elements.previewModal.classList.add('show');
+                        return;
+                    }
+
+                    if (e.target.closest('[data-action="close-modal"]') || e.target.classList.contains('modal-backdrop')) {
+                        e.target.closest('.modal-backdrop').classList.remove('show');
+                        return;
+                    }
+
+                    if (e.target.closest('[data-action="confirm-discard"]')) {
+                        if (this.state.discardConfirmedCallback) {
+                            this._setDirty(false);
+                            this.state.discardConfirmedCallback();
+                        }
+                        this.elements.confirmModal.classList.remove('show');
+                        return;
+                    }
+
+                    if (e.target.closest('[data-action="cancel-discard"]')) {
+                        this.elements.confirmModal.classList.remove('show');
+                        return;
+                    }
+                });
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            const appContainer = document.getElementById('app-container');
+            new ConfigEmailTemplate(appContainer);
+        });
+    </script>
+</body>
+</html>

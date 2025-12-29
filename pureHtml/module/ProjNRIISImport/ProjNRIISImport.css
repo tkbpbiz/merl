@@ -1,0 +1,144 @@
+.proj-nriis-import-scope .file-drop-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--rounded-lg);
+    text-align: center;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.proj-nriis-import-scope .file-drop-area.dragover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light);
+}
+.proj-nriis-import-scope .file-drop-area i {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--color-primary);
+}
+.proj-nriis-import-scope .file-drop-area p {
+    margin: 0;
+    font-weight: 500;
+}
+.proj-nriis-import-scope .file-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background-color: #f9fafb;
+    border: 1px solid var(--color-border);
+    border-radius: var(--rounded-lg);
+    margin-top: 1rem;
+}
+.proj-nriis-import-scope .file-info span {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.proj-nriis-import-scope .clear-btn {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 1.25rem;
+}
+.proj-nriis-import-scope .loading-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+.proj-nriis-import-scope .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--color-primary-light);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.proj-nriis-import-scope .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--rounded-lg);
+    border: 1px solid transparent;
+}
+.proj-nriis-import-scope .alert i {
+    font-size: 1.25rem;
+}
+.proj-nriis-import-scope .alert-success {
+    background-color: var(--color-success-light);
+    border-color: var(--color-success);
+    color: var(--color-success);
+}
+.proj-nriis-import-scope .alert-danger {
+    background-color: var(--color-danger-light);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+.proj-nriis-import-scope .table-wrapper {
+    overflow-x: auto;
+}
+.proj-nriis-import-scope .main-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.proj-nriis-import-scope .main-table th,
+.proj-nriis-import-scope .main-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.proj-nriis-import-scope .main-table thead {
+    background-color: #f9fafb;
+}
+.proj-nriis-import-scope .main-table th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+.proj-nriis-import-scope .main-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+.proj-nriis-import-scope .details-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.proj-nriis-import-scope .details-table td {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+}
+.proj-nriis-import-scope .details-table tr:last-child td {
+    border-bottom: none;
+}
+.proj-nriis-import-scope .details-table .label-cell {
+    width: 200px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+.proj-nriis-import-scope .details-table .data-cell {
+    color: var(--color-text);
+}
+.proj-nriis-import-scope .details-table .section-header {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    padding-top: 1.5rem;
+}

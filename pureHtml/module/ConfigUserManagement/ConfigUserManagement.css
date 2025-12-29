@@ -1,0 +1,314 @@
+.user-management-scope .stat-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.5rem;
+}
+@media (min-width: 640px) {
+    .user-management-scope .stat-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+.user-management-scope .stat-card {
+    background-color: var(--color-surface);
+    padding: 1.5rem;
+    border-radius: var(--rounded-xl);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+.user-management-scope .stat-card .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+.user-management-scope .stat-card .icon-wrapper.bg-primary-light { background-color: var(--color-primary-light); color: var(--color-primary); }
+.user-management-scope .stat-card .icon-wrapper.bg-success-light { background-color: var(--color-success-light); color: var(--color-success); }
+.user-management-scope .stat-card .icon-wrapper.bg-warning-light { background-color: var(--color-warning-light); color: var(--color-warning); }
+.user-management-scope .stat-card .stat-info .label {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+.user-management-scope .stat-card .stat-info .value {
+    font-size: 1.875rem;
+    font-weight: 800;
+}
+.user-management-scope .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+@media (min-width: 768px) {
+    .user-management-scope .toolbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
+.user-management-scope .search-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+@media (min-width: 640px) {
+    .user-management-scope .search-filter-group {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+.user-management-scope .search-wrapper {
+    position: relative;
+}
+.user-management-scope .search-wrapper .fa-search {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+}
+.user-management-scope div.search-wrapper input.search-input {
+    padding-left: 2.5rem;
+    min-width: 250px;
+}
+.user-management-scope .search-filter-group select {
+    width: auto;
+    min-width: 200px;
+}
+.user-management-scope .table-wrapper {
+    overflow-x: auto;
+}
+.user-management-scope .user-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.user-management-scope .user-table th, .user-management-scope .user-table td {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+.user-management-scope .user-table thead {
+    background-color: #f9fafb;
+}
+.user-management-scope .user-table th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+}
+.user-management-scope .user-table tbody tr:hover {
+    background-color: #f9fafb;
+}
+.user-management-scope .user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.user-management-scope .user-info img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.user-management-scope .user-info .name {
+    font-weight: 600;
+}
+.user-management-scope .user-info .email {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+.user-management-scope .role-badge, .user-management-scope .status-badge {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.user-management-scope .role-badge {
+    background-color: #e5e7eb;
+    margin-right: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+.user-management-scope .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+.user-management-scope .status-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.user-management-scope .status-active {
+    background-color: var(--color-success-light);
+    color: var(--color-success);
+}
+.user-management-scope .status-active::before {
+    background-color: #10b981;
+}
+.user-management-scope .status-invited {
+    background-color: var(--color-warning-light);
+    color: var(--color-warning);
+}
+.user-management-scope .status-invited::before {
+    background-color: #f59e0b;
+}
+.user-management-scope .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+.user-management-scope .action-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    transition: all 0.2s;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+.user-management-scope .action-btn:hover {
+    background-color: #f3f4f6;
+    color: var(--color-text);
+}
+.user-management-scope .multi-select-container {
+    position: relative;
+}
+.user-management-scope .multi-select-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+    background-color: #f9fafb;
+    border: 1px solid var(--color-border);
+    border-radius: var(--rounded-lg);
+    box-sizing: border-box;
+    text-align: left;
+    cursor: pointer;
+}
+.user-management-scope .multi-select-text.placeholder {
+    color: var(--color-text-muted);
+}
+.user-management-scope .multi-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--shadow-lg);
+    z-index: 10;
+    margin-top: 0.25rem;
+    max-height: 200px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.2s ease;
+}
+.user-management-scope .multi-select-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.user-management-scope .role-option {
+    display: block;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+}
+.user-management-scope .role-option:hover {
+    background-color: #f9fafb;
+}
+.user-management-scope .role-option input {
+    margin-right: 0.75rem;
+}
+.user-management-scope .pagination-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    gap: 1rem;
+}
+@media (min-width: 640px) {
+    .user-management-scope .pagination-container {
+        flex-direction: row;
+    }
+}
+.user-management-scope .pagination-info {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+.user-management-scope .pagination-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.user-management-scope .page-link {
+    min-width: 40px;
+    height: 40px;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--rounded-lg);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.user-management-scope .page-link:hover {
+    background-color: #f3f4f6;
+    border-color: #d1d5db;
+}
+.user-management-scope .page-link.active {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+.user-management-scope .page-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f9fafb;
+}
+.user-management-scope .page-link.ellipsis {
+    border: none;
+    background: none;
+    cursor: default;
+}
+.user-management-scope .confirm-modal-content {
+    text-align: center;
+}
+.user-management-scope .confirm-modal-content i {
+    font-size: 2.25rem;
+    color: #facc15;
+}
+.user-management-scope .confirm-modal-content h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 1rem 0 0.5rem 0;
+}
+.user-management-scope .confirm-modal-content p {
+    color: var(--color-text-muted);
+    margin: 0 0 1.5rem 0;
+}
+.user-management-scope .invite-panel {
+    padding: 1.5rem;
+    overflow: visible;
+}
+

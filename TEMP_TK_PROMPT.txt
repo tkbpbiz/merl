@@ -1,0 +1,66 @@
+{
+  "_id": {
+    "$oid": "69442d0f1531a9cea304fa8c"
+  },
+  "external_project_id": "209363",
+  "project_id": {
+    "$oid": "69442d011531a9cea304f785"
+  },
+  "product_type": {
+    "$oid": "69147e26fe4541d1ee03eaa9"
+  },
+  "source_sheet": "output",
+  "name": "ระบบ NRIIS ที่ปรับปรุงระบบงานเดิม และพัฒนาฟังก์ชันเพิ่มเติมเพื่อรองรับการบริหารจัดการงานวิจัยของนักวิจัย และ สกสว. รวมทั้งระบบประเมินของผู้ทรงคุณวุฒิ",
+  "description": "ระบบ NRIIS ที่ปรับปรุงระบบงานเดิม และพัฒนาฟังก์ชันเพิ่มเติมเพื่อรองรับการบริหารจัดการงานวิจัยของนักวิจัย และ สกสว. รวมทั้งระบบประเมินของผู้ทรงคุณวุฒิ",
+  "created_at": {
+    "$date": "2025-12-18T16:34:23.348Z"
+  },
+  "source": "import",
+  "product_id": "OUT_209363_1",
+  "type": null,
+  "projoutputID": 237203,
+  "SubOutputNumID": 2215,
+  "DeliveryAmount": 1,
+  "UnitID": 1140,
+  "OutputDet": "ระบบ NRIIS ที่ปรับปรุงระบบงานเดิม และพัฒนาฟังก์ชันเพิ่มเติมเพื่อรองรับการบริหารจัดการงานวิจัยของนักวิจัย และ สกสว. รวมทั้งระบบประเมินของผู้ทรงคุณวุฒิ",
+  "is_evaluable": true,
+  "type_id": "69147e26fe4541d1ee03eaa9",
+  "updated_at": {
+    "$date": "2025-12-23T07:02:01.000Z"
+  },
+  "assessment_config": {
+    "selected_indicators": [
+      "693eacefb109dec0ebd4b50a",
+      "693eacefb109dec0ebd4b50b",
+      "693eacefb109dec0ebd4b50c",
+      "693eacefb109dec0ebd4b50d",
+      "693eacefb109dec0ebd4b518"
+    ],
+    "selected_metrics": [
+      "693eaa53b109dec0ebd4b4fa"
+    ],
+    "metrics_map": {
+      "693eaa53b109dec0ebd4b4fa": [
+        "693eacefb109dec0ebd4b50a",
+        "693eacefb109dec0ebd4b50b",
+        "693eacefb109dec0ebd4b50c",
+        "693eacefb109dec0ebd4b50d"
+      ],
+      "693eaa53b109dec0ebd4b4fc": [
+        "693eacefb109dec0ebd4b518"
+      ]
+    },
+    "status": "draft",
+    "created_at": {
+      "$date": "2025-12-19T08:09:28.000Z"
+    },
+    "updated_at": {
+      "$date": "2025-12-26T08:17:31.000Z"
+    }
+  }
+}
+
+นี่คือตัวอย่าง JSON ของการกกำหนดตัวชี้วัดของผลผลิตของโครงการ โดยข้อมูลตัวชี้วัดจะอยู่ใน assessment_config ซึ่งมี status เป็น draft และ submitted
+draft คือการ save draft ไว้ก่อน ยังไม่เอาไปใช้งาน submitted คือสถานะที่ยืนยันแล้วและไม่ให้ user แก้ไขแล้ว 
+1. ให้คุณดำเนินการเขียนส่วนบันทึกลงฐานข้อมูลเลย
+2. แก้ไขการแสดงผลกรณีที่ save draft และ ยืนยันแล้ว (submitted) โดยตัวอย่างการแสดงผลและการทำงานจากหน้าต่างกำหนดตัวชี้วัดของโครงการที่หน้า proj/management

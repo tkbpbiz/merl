@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตัวอย่างหน้าจัดการผู้ใช้ (Production Ready)</title>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap');
+        /* --- General Setup & Fonts --- */
+        :root {
+            --color-text: #1f2937;
+            --color-text-muted: #6b7280;
+            --color-bg: #f9fafb;
+            --color-surface: #ffffff;
+            --color-border: #e5e7eb;
+            --color-primary: #4f46e5;
+            --color-primary-hover: #4338ca;
+            --color-primary-light: #e0e7ff;
+            --color-success: #057a55;
+            --color-success-light: #def7ec;
+            --color-warning: #b45309;
+            --color-warning-light: #fef3c7;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --rounded-xl: 0.75rem;
+            --rounded-lg: 0.5rem;
+        }
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            padding: 2rem;
+        }
+        /* --- Main Layout --- */
+        .merl-module-container .space-y-6 > * + * { margin-top: 1.5rem; }
+        .header { display: flex; flex-direction: column; }
+        @media (min-width: 768px) { .header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .header h2 { font-size: 1.875rem; font-weight: 800; margin: 0; }
+        .header p { margin-top: 0.25rem; color: var(--color-text-muted); }
+        .panel { background-color: var(--color-surface); border-radius: var(--rounded-xl); box-shadow: var(--shadow-lg); overflow: hidden; }
+        
+        /* --- Stat Cards --- */
+        .stat-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.5rem;
+        }
+        @media (min-width: 640px) { .stat-cards-grid { grid-template-columns: repeat(3, 1fr); } }
+        .stat-card {
+            background-color: var(--color-surface);
+            padding: 1.5rem;
+            border-radius: var(--rounded-xl);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .stat-card .icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .stat-card .icon-wrapper.bg-primary-light { background-color: var(--color-primary-light); color: var(--color-primary); }
+        .stat-card .icon-wrapper.bg-success-light { background-color: var(--color-success-light); color: var(--color-success); }
+        .stat-card .icon-wrapper.bg-warning-light { background-color: var(--color-warning-light); color: var(--color-warning); }
+        .stat-card .stat-info .label {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+        .stat-card .stat-info .value {
+            font-size: 1.875rem;
+            font-weight: 800;
+        }
+        
+        /* --- Form Elements (General) --- */
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+        input[type="text"], input[type="email"], select { width: 100%; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-sizing: border-box; }
+        input:focus, select:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-light); }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        /* --- Toolbar & Search --- */
+        .toolbar { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--color-border); }
+        @media (min-width: 768px) { .toolbar { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .search-filter-group { display: flex; flex-direction: column; gap: 1rem; }
+         @media (min-width: 640px) { .search-filter-group { flex-direction: row; align-items: center; } }
+        .search-wrapper { position: relative; }
+        .search-wrapper .fa-search { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); }
+        div.search-wrapper input.search-input { 
+            padding-left: 2.5rem;
+            min-width: 250px;
+        }
+        /* FIXED: Correctly size select elements within the flex container */
+        .search-filter-group select {
+            width: auto;
+            min-width: 200px;
+        }
+        
+        /* --- Table --- */
+        .table-wrapper { overflow-x: auto; }
+        table.user-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .user-table th, .user-table td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+        .user-table thead { background-color: #f9fafb; }
+        .user-table th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+        .user-table tbody tr:hover { background-color: #f9fafb; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; }
+        .user-info img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .user-info .name { font-weight: 600; }
+        .user-info .email { font-size: 0.875rem; color: var(--color-text-muted); }
+        .role-badge { display: inline-block; background-color: #e5e7eb; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; margin-right: 0.25rem; margin-bottom: 0.25rem;}
+        .status-badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+        .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+        .status-active { background-color: var(--color-success-light); color: var(--color-success); }
+        .status-active::before { background-color: #10b981; }
+        .status-invited { background-color: var(--color-warning-light); color: var(--color-warning); }
+        .status-invited::before { background-color: #f59e0b; }
+        
+        .action-buttons { display: flex; gap: 0.5rem; }
+        .action-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-text-muted); transition: all 0.2s; background: none; border: none; cursor: pointer; }
+        .action-btn:hover { background-color: #f3f4f6; color: var(--color-text); }
+        
+        /* --- Custom Multi-Select --- */
+        .multi-select-container { position: relative; }
+        #role-select-btn {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; padding: 0.75rem 1rem; background-color: #f9fafb; border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-sizing: border-box; text-align: left; cursor: pointer;
+        }
+        #role-select-text { color: var(--color-text); }
+        #role-select-text.placeholder { color: var(--color-text-muted); }
+        #role-select-dropdown {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background-color: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg);
+            z-index: 10; margin-top: 0.25rem;
+            max-height: 200px; overflow-y: auto;
+            opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s ease;
+        }
+        #role-select-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .role-option { display: block; padding: 0.75rem 1rem; cursor: pointer; }
+        .role-option:hover { background-color: #f9fafb; }
+        .role-option input { margin-right: 0.75rem; }
+
+        /* --- Pagination --- */
+        .pagination-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            gap: 1rem;
+        }
+        @media (min-width: 640px) { .pagination-container { flex-direction: row; } }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+        .pagination-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .page-link {
+            min-width: 40px;
+            height: 40px;
+            padding: 0.5rem;
+            border: 1px solid var(--color-border);
+            border-radius: var(--rounded-lg);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page-link:hover {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+        }
+        .page-link.active {
+            background-color: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        .page-link.disabled, .page-link:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #f9fafb;
+        }
+        .page-link.ellipsis {
+             border: none;
+             background: none;
+        }
+
+        /* --- Buttons & Modals --- */
+        .button-group { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+        .btn { padding: 0.625rem 1.25rem; border-radius: var(--rounded-lg); font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; }
+        .btn-secondary { background-color: var(--color-surface); border-color: var(--color-border); color: #374151; }
+        .btn-secondary:hover { background-color: #f9fafb; }
+        .btn-primary { background-color: var(--color-primary); color: white; }
+        .btn-primary:hover { background-color: var(--color-primary-hover); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn i { margin-right: 0.5rem; }
+        .btn-danger { background-color: #dc2626; color: white; }
+        .btn-danger:hover { background-color: #b91c1c; }
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+        .modal-backdrop.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+        .modal-content { background-color: var(--color-surface); border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 512px; transform: scale(0.95); transition: transform 0.3s; }
+        .modal-backdrop.show .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-border); }
+        .modal-header h3 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+        .modal-close-btn { font-size: 1.5rem; color: #9ca3af; background: none; border: none; cursor: pointer; }
+        .modal-body { padding: 1.5rem; }
+        .confirm-modal-content { text-align: center; }
+        .confirm-modal-content i { font-size: 2.25rem; color: #facc15; }
+        .confirm-modal-content h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0.5rem 0; }
+        .confirm-modal-content p { color: var(--color-text-muted); margin: 0 0 1.5rem 0; }
+        .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background-color: #111827; color: white; padding: 0.75rem 1.5rem; border-radius: var(--rounded-lg); box-shadow: var(--shadow-lg); z-index: 100; transform: translateY(5rem); opacity: 0; transition: transform 0.5s, opacity 0.5s; display: flex; align-items: center; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { margin-right: 0.75rem; }
+        .toast-success { color: #4ade80; }
+        .toast-error { color: #f87171; }
+    </style>
+</head>
+<body>
+
+    <div id="app-container"></div>
+
+    <script type="module">
+        class ConfigUserManagement {
+            container = null;
+            elements = {};
+            state = { 
+                users: [], 
+                filteredUsers: [], 
+                editingUserId: null,
+                currentPage: 1,
+                itemsPerPage: 10,
+            };
+            roles = {
+                Admin: 'ผู้ดูแลระบบ',
+                FundOfficer: 'เจ้าหน้าที่ทุน',
+                Researcher: 'นักวิจัย',
+                PlanResponsible: 'ผู้รับผิดชอบแผนฯ',
+                ProjectEvaluator: 'ผู้ประเมินโครงการ',
+                PlanEvaluator: 'คณะติดตามและประเมินแผนฯ',
+                Funder: 'เจ้าหน้าที่หน่วยงานผู้ให้ทุน'
+            };
+
+            constructor(targetContainer) {
+                this.container = targetContainer;
+                this.render();
+                this.init();
+            }
+
+            render() {
+                const html = `
+                    <div class="merl-module-container">
+                        <div class="space-y-6">
+                            <div class="header">
+                                <div>
+                                    <h2>จัดการผู้ใช้</h2>
+                                    <p>เพิ่ม, แก้ไข, และจัดการสิทธิ์การเข้าถึงของผู้ใช้ในระบบ</p>
+                                </div>
+                                <button id="add-user-btn" type="button" class="btn btn-primary"><i class="fa-solid fa-plus"></i>เพิ่มผู้ใช้ใหม่</button>
+                            </div>
+
+                            <div id="stat-cards-container" class="stat-cards-grid"></div>
+                            
+                            <div class="panel">
+                                <div class="toolbar">
+                                    <div class="search-filter-group">
+                                        <div class="search-wrapper">
+                                            <i class="fa-solid fa-search"></i>
+                                            <input type="text" id="search-input" placeholder="ค้นหาชื่อหรืออีเมล..." class="search-input">
+                                        </div>
+                                        <select id="role-filter">
+                                            <option value="">ทุกบทบาท</option>
+                                            ${Object.entries(this.roles).map(([key, label]) => `<option value="${key}">${label}</option>`).join('')}
+                                        </select>
+                                        <select id="status-filter">
+                                            <option value="">ทุกสถานะ</option>
+                                            <option value="Active">ใช้งาน</option>
+                                            <option value="Invited">รอตอบรับ</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="user-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ชื่อ-สกุล</th>
+                                                <th>บทบาท</th>
+                                                <th>สถานะ</th>
+                                                <th>วันที่ลงทะเบียน</th>
+                                                <th>ล็อกอินล่าสุด</th>
+                                                <th>การดำเนินการ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="user-table-body"></tbody>
+                                    </table>
+                                </div>
+                                <div id="pagination-container" class="pagination-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Modals -->
+                        <div id="user-modal" class="modal-backdrop">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h3 id="user-modal-title">เพิ่มผู้ใช้ใหม่</h3>
+                                    <button data-action="close-modal" class="modal-close-btn">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="user-form">
+                                        <div class="form-grid">
+                                            <div>
+                                                <label for="user-firstname">ชื่อ</label>
+                                                <input type="text" id="user-firstname" required>
+                                            </div>
+                                            <div>
+                                                <label for="user-lastname">นามสกุล</label>
+                                                <input type="text" id="user-lastname" required>
+                                            </div>
+                                        </div>
+                                         <div style="margin-top: 1rem;">
+                                            <label for="user-email">อีเมล</label>
+                                            <input type="email" id="user-email" required>
+                                        </div>
+                                        <div style="margin-top: 1rem;">
+                                            <label for="user-role">บทบาท</label>
+                                            <div class="multi-select-container">
+                                                <button type="button" id="role-select-btn">
+                                                    <span id="role-select-text" class="placeholder">-- เลือกบทบาท --</span>
+                                                    <i class="fa-solid fa-chevron-down"></i>
+                                                </button>
+                                                <div id="role-select-dropdown">
+                                                    ${Object.entries(this.roles).map(([key, label]) => `
+                                                        <label class="role-option">
+                                                            <input type="checkbox" name="roles" value="${key}">
+                                                            ${label}
+                                                        </label>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="button-group">
+                                            <button data-action="close-modal" type="button" class="btn btn-secondary">ยกเลิก</button>
+                                            <button type="submit" class="btn btn-primary">บันทึก</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="delete-confirm-modal" class="modal-backdrop"><div class="modal-content confirm-modal-content" style="max-width: 400px;"><div class="modal-body"><i class="fa-solid fa-trash-can"></i><h3>ยืนยันการลบ</h3><p id="delete-confirm-text"></p><div class="button-group" style="justify-content: center;"><button data-action="close-modal" class="btn btn-secondary">ยกเลิก</button><button id="confirm-delete-btn" class="btn btn-danger">ยืนยันการลบ</button></div></div></div></div>
+                        <div id="toast-notification" class="toast"><i id="toast-icon"></i><span id="toast-message"></span></div>
+                    </div>
+                `;
+                this.container.innerHTML = html;
+            }
+
+            init() {
+                this.elements = {
+                    addUserBtn: this.container.querySelector('#add-user-btn'),
+                    tableBody: this.container.querySelector('#user-table-body'),
+                    searchInput: this.container.querySelector('#search-input'),
+                    roleFilter: this.container.querySelector('#role-filter'),
+                    statusFilter: this.container.querySelector('#status-filter'),
+                    statCardsContainer: this.container.querySelector('#stat-cards-container'),
+                    paginationContainer: this.container.querySelector('#pagination-container'),
+                    userModal: this.container.querySelector('#user-modal'),
+                    userModalTitle: this.container.querySelector('#user-modal-title'),
+                    userForm: this.container.querySelector('#user-form'),
+                    roleSelectBtn: this.container.querySelector('#role-select-btn'),
+                    roleSelectDropdown: this.container.querySelector('#role-select-dropdown'),
+                    roleSelectText: this.container.querySelector('#role-select-text'),
+                    deleteConfirmModal: this.container.querySelector('#delete-confirm-modal'),
+                    confirmDeleteBtn: this.container.querySelector('#confirm-delete-btn'),
+                    toast: this.container.querySelector('#toast-notification')
+                };
+
+                this._loadInitialData();
+                this._renderAll();
+                this._setupEventListeners();
+            }
+            
+            _generateMockUsers(count) {
+                const firstNames = ['สมชาย', 'สมศรี', 'มานะ', 'ปิติ', 'ชูใจ', 'วีระ', 'ดวงใจ', 'สมศักดิ์', 'พรทิพย์', 'เกรียงไกร'];
+                const lastNames = ['ใจดี', 'มีสุข', 'อดทน', 'ยินดี', 'กล้าหาญ', 'มานะดี', 'รุ่งเรือง', 'พัฒนา', 'เจริญสุข', 'รุ่งอรุณ'];
+                const roleKeys = Object.keys(this.roles);
+                const users = [];
+
+                for (let i = 1; i <= count; i++) {
+                    const firstname = firstNames[Math.floor(Math.random() * firstNames.length)];
+                    const lastname = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    const email = `${firstname.toLowerCase()}.${lastname.charAt(0).toLowerCase()}${i}@merl.com`;
+                    const status = Math.random() > 0.2 ? 'Active' : 'Invited';
+                    const numRoles = Math.floor(Math.random() * 3) + 1;
+                    const userRoles = [...roleKeys].sort(() => 0.5 - Math.random()).slice(0, numRoles);
+                    const registeredDate = new Date(2025, Math.floor(Math.random() * 9), Math.floor(Math.random() * 28) + 1);
+                    
+                    let lastLogin = null;
+                    if (status === 'Active') {
+                        lastLogin = new Date(registeredDate.getTime() + Math.random() * (new Date().getTime() - registeredDate.getTime()));
+                    }
+
+                    users.push({
+                        id: i,
+                        firstname,
+                        lastname,
+                        email,
+                        roles: userRoles,
+                        status,
+                        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstname)}+${encodeURIComponent(lastname)}&background=random&color=fff`,
+                        registered_on: registeredDate.toISOString(),
+                        last_login: lastLogin ? lastLogin.toISOString() : null
+                    });
+                }
+                return users;
+            }
+
+            _loadInitialData() {
+                this.state.users = this._generateMockUsers(40);
+                this.state.filteredUsers = [...this.state.users];
+            }
+
+            _formatDateTime(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('th-TH', { 
+                    year: 'numeric', month: 'short', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+
+            _renderAll() {
+                this._applyFilters();
+                this._renderStatCards();
+                this._renderUserTable();
+                this._renderPagination();
+            }
+
+            _renderStatCards() {
+                const total = this.state.users.length;
+                const active = this.state.users.filter(u => u.status === 'Active').length;
+                const invited = total - active;
+                this.elements.statCardsContainer.innerHTML = `
+                    <div class="stat-card">
+                        <div class="icon-wrapper bg-primary-light"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-info"><div class="label">ผู้ใช้ทั้งหมด</div><div class="value">${total}</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon-wrapper bg-success-light"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="stat-info"><div class="label">ใช้งานอยู่</div><div class="value">${active}</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon-wrapper bg-warning-light"><i class="fa-solid fa-user-clock"></i></div>
+                        <div class="stat-info"><div class="label">รอตอบรับ</div><div class="value">${invited}</div></div>
+                    </div>
+                `;
+            }
+            
+            _renderUserTable() {
+                const start = (this.state.currentPage - 1) * this.state.itemsPerPage;
+                const end = start + this.state.itemsPerPage;
+                const paginatedUsers = this.state.filteredUsers.slice(start, end);
+
+                if (paginatedUsers.length === 0) {
+                    this.elements.tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem;">ไม่พบข้อมูลผู้ใช้</td></tr>`;
+                    return;
+                }
+
+                this.elements.tableBody.innerHTML = paginatedUsers.map(user => `
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <img src="${user.avatar}" alt="${user.firstname}">
+                                <div><div class="name">${user.firstname} ${user.lastname}</div><div class="email">${user.email}</div></div>
+                            </div>
+                        </td>
+                        <td>${user.roles.map(role => `<span class="role-badge">${this.roles[role] || role}</span>`).join('')}</td>
+                        <td><span class="status-badge ${user.status === 'Active' ? 'status-active' : 'status-invited'}">${user.status === 'Active' ? 'ใช้งาน' : 'รอตอบรับ'}</span></td>
+                        <td>${this._formatDateTime(user.registered_on)}</td>
+                        <td>${this._formatDateTime(user.last_login)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn" data-action="edit" data-id="${user.id}" title="แก้ไข"><i class="fa-solid fa-pencil"></i></button>
+                                <button class="action-btn" data-action="delete" data-id="${user.id}" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                                ${user.status === 'Invited' ? `<button class="action-btn" data-action="resend" data-id="${user.id}" title="ส่งคำเชิญอีกครั้ง"><i class="fa-solid fa-paper-plane"></i></button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            _renderPagination() {
+                const totalItems = this.state.filteredUsers.length;
+                if (totalItems <= this.state.itemsPerPage) {
+                    this.elements.paginationContainer.innerHTML = '';
+                    return;
+                }
+                const totalPages = Math.ceil(totalItems / this.state.itemsPerPage);
+                const startItem = (this.state.currentPage - 1) * this.state.itemsPerPage + 1;
+                const endItem = Math.min(startItem + this.state.itemsPerPage - 1, totalItems);
+
+                let pageLinks = '';
+                const maxVisiblePages = 5; 
+                
+                if (totalPages <= maxVisiblePages + 2) {
+                    for (let i = 1; i <= totalPages; i++) {
+                        pageLinks += `<button class="page-link ${i === this.state.currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+                    }
+                } else {
+                    pageLinks += `<button class="page-link ${1 === this.state.currentPage ? 'active' : ''}" data-page="1">1</button>`;
+                    
+                    let startPage = Math.max(2, this.state.currentPage - 2);
+                    let endPage = Math.min(totalPages - 1, this.state.currentPage + 2);
+
+                    if (this.state.currentPage <= 3) { endPage = maxVisiblePages - 1; }
+                    if (this.state.currentPage >= totalPages - 2) { startPage = totalPages - maxVisiblePages + 2; }
+
+                    if (startPage > 2) {
+                        pageLinks += `<span class="page-link ellipsis">...</span>`;
+                    }
+                    
+                    for (let i = startPage; i <= endPage; i++) {
+                        pageLinks += `<button class="page-link ${i === this.state.currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+                    }
+                    
+                    if (endPage < totalPages - 1) {
+                        pageLinks += `<span class="page-link ellipsis">...</span>`;
+                    }
+
+                    pageLinks += `<button class="page-link ${totalPages === this.state.currentPage ? 'active' : ''}" data-page="${totalPages}">${totalPages}</button>`;
+                }
+
+                this.elements.paginationContainer.innerHTML = `
+                    <div class="pagination-info">
+                        แสดง ${startItem} - ${endItem} จาก ${totalItems}
+                    </div>
+                    <div class="pagination-nav">
+                        <button class="page-link" id="prev-page" ${this.state.currentPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                        ${pageLinks}
+                        <button class="page-link" id="next-page" ${this.state.currentPage === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                `;
+            }
+
+            _applyFilters() {
+                const searchTerm = this.elements.searchInput.value.toLowerCase();
+                const roleTerm = this.elements.roleFilter.value;
+                const statusTerm = this.elements.statusFilter.value;
+                
+                this.state.filteredUsers = this.state.users.filter(user => {
+                    const fullName = `${user.firstname} ${user.lastname}`.toLowerCase();
+                    const matchesSearch = fullName.includes(searchTerm) || user.email.toLowerCase().includes(searchTerm);
+                    const matchesRole = roleTerm ? user.roles.includes(roleTerm) : true;
+                    const matchesStatus = statusTerm ? user.status === statusTerm : true;
+                    return matchesSearch && matchesRole && matchesStatus;
+                });
+            }
+
+            _updateRoleSelectText() {
+                const selectedRoles = Array.from(this.container.querySelectorAll('input[name="roles"]:checked'))
+                    .map(cb => this.roles[cb.value]);
+                
+                if (selectedRoles.length === 0) {
+                    this.elements.roleSelectText.textContent = '-- เลือกบทบาท --';
+                    this.elements.roleSelectText.classList.add('placeholder');
+                } else {
+                    this.elements.roleSelectText.textContent = selectedRoles.join(', ');
+                    this.elements.roleSelectText.classList.remove('placeholder');
+                }
+            }
+
+            _showModal(modal) { modal.classList.add('show'); }
+            _hideModal(modal) { modal.classList.remove('show'); }
+            _showToast(message, type = 'success') {
+                const icon = this.elements.toast.querySelector('#toast-icon');
+                this.elements.toast.querySelector('#toast-message').textContent = message;
+                icon.className = type === 'success' ? 'fa-solid fa-check-circle toast-success' : 'fa-solid fa-exclamation-circle toast-error';
+                this.elements.toast.classList.add('show');
+                setTimeout(() => this.elements.toast.classList.remove('show'), 3000);
+            }
+
+            _setupEventListeners() {
+                this.elements.addUserBtn.addEventListener('click', () => {
+                    this.state.editingUserId = null;
+                    this.elements.userModalTitle.textContent = 'เพิ่มผู้ใช้ใหม่';
+                    this.elements.userForm.reset();
+                    this.container.querySelector('#user-email').disabled = false;
+                    this._updateRoleSelectText();
+                    this._showModal(this.elements.userModal);
+                });
+
+                this.elements.searchInput.addEventListener('input', () => {
+                    this.state.currentPage = 1;
+                    this._renderAll();
+                });
+                this.elements.roleFilter.addEventListener('change', () => {
+                    this.state.currentPage = 1;
+                    this._renderAll();
+                });
+                this.elements.statusFilter.addEventListener('change', () => {
+                    this.state.currentPage = 1;
+                    this._renderAll();
+                });
+
+                this.elements.roleSelectBtn.addEventListener('click', () => {
+                    this.elements.roleSelectDropdown.classList.toggle('show');
+                });
+                
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.multi-select-container')) {
+                        this.elements.roleSelectDropdown.classList.remove('show');
+                    }
+                });
+                
+                this.elements.roleSelectDropdown.addEventListener('change', () => this._updateRoleSelectText());
+                
+                this.container.addEventListener('click', (e) => {
+                    // Pagination
+                    const pageLink = e.target.closest('.page-link');
+                    if (pageLink && !pageLink.disabled) {
+                        if (pageLink.id === 'prev-page') {
+                             this.state.currentPage--;
+                        } else if (pageLink.id === 'next-page') {
+                            this.state.currentPage++;
+                        } else if (pageLink.dataset.page) {
+                             this.state.currentPage = parseInt(pageLink.dataset.page);
+                        }
+                        this._renderUserTable();
+                        this._renderPagination();
+                    }
+
+                    // Action buttons
+                    const actionBtn = e.target.closest('.action-btn');
+                    if (actionBtn) {
+                        const action = actionBtn.dataset.action;
+                        const id = parseInt(actionBtn.dataset.id);
+                        const user = this.state.users.find(u => u.id === id);
+                        if (!user) return;
+
+                        if (action === 'edit') {
+                            this.state.editingUserId = id;
+                            this.elements.userModalTitle.textContent = 'แก้ไขข้อมูลผู้ใช้';
+                            this.elements.userForm.querySelector('#user-firstname').value = user.firstname;
+                            this.elements.userForm.querySelector('#user-lastname').value = user.lastname;
+                            const userEmailEl = this.elements.userForm.querySelector('#user-email');
+                            userEmailEl.value = user.email;
+                            userEmailEl.disabled = true;
+                            this.elements.userForm.querySelectorAll('input[name="roles"]').forEach(cb => {
+                                cb.checked = user.roles.includes(cb.value);
+                            });
+                            this._updateRoleSelectText();
+                            this._showModal(this.elements.userModal);
+                        } else if (action === 'delete') {
+                            this.container.querySelector('#delete-confirm-text').textContent = `คุณแน่ใจหรือไม่ว่าต้องการลบผู้ใช้ "${user.firstname} ${user.lastname}"?`;
+                            this.elements.confirmDeleteBtn.dataset.id = id;
+                            this._showModal(this.elements.deleteConfirmModal);
+                        } else if (action === 'resend') {
+                            this._showToast(`ส่งคำเชิญอีกครั้งไปที่ ${user.email} แล้ว`);
+                        }
+                    }
+
+                    if (e.target.closest('[data-action="close-modal"]')) {
+                        this._hideModal(e.target.closest('.modal-backdrop'));
+                    }
+                });
+
+                this.elements.confirmDeleteBtn.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.dataset.id);
+                    this.state.users = this.state.users.filter(u => u.id !== id);
+                    this.state.currentPage = 1;
+                    this._renderAll();
+                    this._hideModal(this.elements.deleteConfirmModal);
+                    this._showToast('ลบผู้ใช้เรียบร้อยแล้ว');
+                });
+
+                this.elements.userForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const firstname = this.elements.userForm.querySelector('#user-firstname').value;
+                    const lastname = this.elements.userForm.querySelector('#user-lastname').value;
+                    const email = this.elements.userForm.querySelector('#user-email').value;
+                    const roles = Array.from(this.elements.userForm.querySelectorAll('input[name="roles"]:checked')).map(cb => cb.value);
+                    
+                    if (roles.length === 0) {
+                        this._showToast('กรุณาเลือกบทบาทอย่างน้อย 1 อย่าง', 'error');
+                        return;
+                    }
+
+                    if (this.state.editingUserId) { // Editing
+                        const user = this.state.users.find(u => u.id === this.state.editingUserId);
+                        user.firstname = firstname;
+                        user.lastname = lastname;
+                        user.roles = roles;
+                        this._showToast('แก้ไขข้อมูลผู้ใช้เรียบร้อยแล้ว');
+                    } else { // Adding new
+                        const newUser = {
+                            id: Date.now(),
+                            firstname, lastname, email, roles,
+                            status: 'Invited',
+                            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstname)}+${encodeURIComponent(lastname)}&background=random&color=fff`,
+                            registered_on: new Date().toISOString(),
+                            last_login: null
+                        };
+                        this.state.users.unshift(newUser);
+                        this._showToast('เพิ่มและส่งคำเชิญเรียบร้อยแล้ว');
+                    }
+                    
+                    this.state.currentPage = 1;
+                    this._renderAll();
+                    this._hideModal(this.elements.userModal);
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const appContainer = document.getElementById('app-container');
+            new ConfigUserManagement(appContainer);
+        });
+    </script>
+</body>
+</html>
+
