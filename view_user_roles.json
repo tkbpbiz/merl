@@ -1,0 +1,165 @@
+[
+  {
+    $project: {
+      _id: 0,
+      refID: "$_id",
+      user_id: 1,
+      system_role: 1,
+      research_position_id_str: {
+        $toString: "$research_position_id"
+      },
+      refType: {
+        $literal: "planMember"
+      }
+    }
+  },
+  {
+    $unionWith: {
+      coll: "project_members",
+      pipeline: [
+        {
+          $project: {
+            _id: 0,
+            refID: "$_id",
+            user_id: 1,
+            system_role: 1,
+            research_position_id_str: {
+              $toString: "$research_position_id"
+            },
+            refType: {
+              $literal: "projectMember"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    $unionWith: {
+      coll: "users",
+      pipeline: [
+        {
+          $unwind: "$roles"
+        },
+        {
+          $match: {
+            "roles.role": {
+              $in: ["admin", "GOD", "god"]
+            },
+            "roles.context": "system"
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            refID: {
+              $literal: null
+            },
+            user_id: "$_id",
+            system_role: "$roles.role",
+            research_position_id_str: {
+              $cond: [
+                {
+                  $eq: [
+                    {
+                      $toUpper: "$roles.role"
+                    },
+                    "GOD"
+                  ]
+                },
+                "99999999",
+                "999"
+              ]
+            },
+            refType: {
+              $literal: "system"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    $lookup: {
+      from: "mt_nriis_researchPosition",
+      let: {
+        search_id: "$research_position_id_str"
+      },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $or: [
+                {
+                  $eq: [
+                    {
+                      $toString: "$id"
+                    },
+                    "$$search_id"
+                  ]
+                },
+                {
+                  $eq: [
+                    {
+                      $toString:
+                        "$ResearchPositionID"
+                    },
+                    "$$search_id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      as: "position_info"
+    }
+  },
+  {
+    $addFields: {
+      research_position_name: {
+        $switch: {
+          branches: [
+            {
+              case: {
+                $eq: [
+                  "$research_position_id_str",
+                  "99999999"
+                ]
+              },
+              then: "GOD"
+            },
+            {
+              case: {
+                $eq: [
+                  "$research_position_id_str",
+                  "999"
+                ]
+              },
+              then: "ผู้ดูแลระบบ"
+            }
+          ],
+          default: {
+            $ifNull: [
+              {
+                $arrayElemAt: [
+                  "$position_info.nameTH",
+                  0
+                ]
+              },
+              "ไม่พบรหัสตำแหน่งในระบบ"
+            ]
+          }
+        }
+      },
+      research_position_id:
+        "$research_position_id_str"
+    }
+  },
+  {
+    $project: {
+      position_info: 0,
+      research_position_id_str: 0
+    }
+  }
+]
